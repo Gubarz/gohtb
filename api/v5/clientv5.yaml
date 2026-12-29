@@ -4,6 +4,14 @@ generate:
   models: true
   client: true
 output-options:
+  # Keep omitempty on optional nullable fields, as in the v2.7 clients.
+  struct-tags:
+    tags:
+      - name: json
+        template: '{{.FieldName}}{{if or .IsOptional .OmitEmpty}},omitempty{{end}}'
   prefer-skip-optional-pointer: true
   overlay:
     path: ../../api/v5/overlayv5.yaml
+compatibility:
+  enable-auth-scopes-on-context: true
+  disable-enum-value-conflict-resolution: true

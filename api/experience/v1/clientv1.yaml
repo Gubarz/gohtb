@@ -5,3 +5,6 @@ generate:
   client: true
 output-options:
   prefer-skip-optional-pointer: true
+
+compatibility:
+  enable-auth-scopes-on-context: true
