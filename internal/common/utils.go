@@ -1,6 +1,7 @@
 package common
 
 import (
+	"net/http"
 	"reflect"
 
 	"github.com/microcosm-cc/bluemonday"
@@ -8,9 +9,13 @@ import (
 
 func SafeStatus(resp any) int {
 	switch r := resp.(type) {
+	case *http.Response:
+		if r == nil {
+			return -1
+		}
+		return r.StatusCode
 	case interface{ StatusCode() int }:
-		// Check if underlying value is nil
-		if reflect.ValueOf(r).IsNil() {
+		if v := reflect.ValueOf(r); v.Kind() == reflect.Ptr && v.IsNil() {
 			return -1
 		}
 		return r.StatusCode()
