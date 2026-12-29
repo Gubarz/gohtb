@@ -658,25 +658,19 @@ func parseAssumedBreachStatus(info string) (bool, Credentials) {
 	return false, Credentials{}
 }
 
+// Try the most specific credential formats first.
+var credentialPatterns = []*regexp.Regexp{
+	regexp.MustCompile(`(?i)\busername\b[:\s]*([^\s:;,/]+)\s*(?:[:;,\-]\s*)?\bpassword\b[:\s]*(\S+)`), // Username: alice Password: example
+	regexp.MustCompile(`(?i)account[^:]*:\s*([^\s/]+)\s*/\s*(\S+)`),                                   // account for MSSQL: alice / example
+	regexp.MustCompile(`(?i)\b(?:user|username|account)\b[:\s]*([^\s/]+)\s*/\s*(\S+)`),                // user: alice / example
+}
+
 func extractCredentials(s string) Credentials {
-	// 1) Username: <user> Password: <pass>
-	reUserPass := regexp.MustCompile(`(?i)\busername\b[:\s]*([^\s:;,/]+)\s*(?:[:;,\-]\s*)?\bpassword\b[:\s]*(\S+)`)
-	if m := reUserPass.FindStringSubmatch(s); len(m) == 3 {
-		return Credentials{Username: strings.TrimSpace(m[1]), Password: strings.TrimSpace(m[2])}
+	for _, pattern := range credentialPatterns {
+		if m := pattern.FindStringSubmatch(s); len(m) == 3 {
+			return Credentials{Username: strings.TrimSpace(m[1]), Password: strings.TrimSpace(m[2])}
+		}
 	}
-
-	// 2) account ...: user / pass   (covers the MSSQL example and similar)
-	reAccount := regexp.MustCompile(`(?i)account[^:]*:\s*([^\s/]+)\s*/\s*(\S+)`)
-	if m := reAccount.FindStringSubmatch(s); len(m) == 3 {
-		return Credentials{Username: strings.TrimSpace(m[1]), Password: strings.TrimSpace(m[2])}
-	}
-
-	// 3) fallback: "user X / Y" like "user: alice / p@ss"
-	reLoose := regexp.MustCompile(`(?i)\b(?:user|username|account)\b[:\s]*([^\s/]+)\s*/\s*(\S+)`)
-	if m := reLoose.FindStringSubmatch(s); len(m) == 3 {
-		return Credentials{Username: strings.TrimSpace(m[1]), Password: strings.TrimSpace(m[2])}
-	}
-
 	return Credentials{}
 }
 
