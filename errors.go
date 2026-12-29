@@ -8,9 +8,12 @@ import (
 
 type APIError = errutil.APIError
 
-var ErrUnauthorized = errors.New("unauthorized")
-var ErrForbidden = errors.New("forbidden")
-var ErrRateLimited = errors.New("rate limited")
+// Use errors.Is to match HTTP failures, even when the API error wraps a parser error.
+var (
+	ErrUnauthorized = errutil.ErrUnauthorized
+	ErrForbidden    = errutil.ErrForbidden
+	ErrRateLimited  = errutil.ErrRateLimited
+)
 
 func AsAPIError(err error) (*APIError, bool) {
 	var apiErr *APIError

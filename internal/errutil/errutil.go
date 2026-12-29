@@ -3,7 +3,14 @@ package errutil
 import (
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
+)
+
+var (
+	ErrUnauthorized = errors.New("unauthorized")
+	ErrForbidden    = errors.New("forbidden")
+	ErrRateLimited  = errors.New("rate limited")
 )
 
 type APIError struct {
@@ -28,11 +35,28 @@ func (e *APIError) Unwrap() error {
 	return e.Err
 }
 
+// Is matches the HTTP status independently of the underlying cause.
+func (e *APIError) Is(target error) bool {
+	switch e.StatusCode {
+	case http.StatusUnauthorized:
+		return target == ErrUnauthorized
+	case http.StatusForbidden:
+		return target == ErrForbidden
+	case http.StatusTooManyRequests:
+		return target == ErrRateLimited
+	}
+	return false
+}
+
 func UnwrapFailure[T any](err error, raw []byte, status int, constructor func([]byte) T) (T, *APIError) {
 	if err != nil {
 		if isUnmarshalError(err) {
+			// Retain HTTP failures even if the error body cannot be decoded.
+			if status < http.StatusBadRequest {
+				status = StatusUnmarshalError
+			}
 			return constructor(raw), &APIError{
-				StatusCode: StatusUnmarshalError,
+				StatusCode: status,
 				Message:    "Failed to parse response JSON",
 				Raw:        raw,
 				Err:        err,
@@ -47,26 +71,26 @@ func UnwrapFailure[T any](err error, raw []byte, status int, constructor func([]
 		}
 	}
 	switch status {
-	case 401:
+	case http.StatusUnauthorized:
 		return constructor(raw), &APIError{
 			StatusCode: status,
 			Message:    "Unauthorized",
 			Raw:        raw,
-			Err:        errors.New("unauthorized"),
+			Err:        ErrUnauthorized,
 		}
-	case 403:
+	case http.StatusForbidden:
 		return constructor(raw), &APIError{
 			StatusCode: status,
 			Message:    "Forbidden",
 			Raw:        raw,
-			Err:        errors.New("forbidden"),
+			Err:        ErrForbidden,
 		}
-	case 429:
+	case http.StatusTooManyRequests:
 		return constructor(raw), &APIError{
 			StatusCode: status,
 			Message:    "Rate limit exceeded",
 			Raw:        raw,
-			Err:        errors.New("rate limit exceeded"),
+			Err:        ErrRateLimited,
 		}
 
 	case 500, 502, 503, 504:
