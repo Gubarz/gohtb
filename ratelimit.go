@@ -54,6 +54,9 @@ type APITransport struct {
 }
 
 func NewRateLimiter(ctx context.Context, logger Logger) *RateLimiter {
+	if ctx == nil {
+		ctx = context.Background()
+	}
 	if logger == nil {
 		logger = NoopLogger{}
 	}
@@ -84,9 +87,22 @@ func NewAPITransport(underlying http.RoundTripper, limiter *RateLimiter, retryCo
 }
 
 func (r *RateLimiter) BeforeRequest() error {
+	return r.BeforeRequestContext(context.Background())
+}
+
+// BeforeRequestContext waits for a token until the request or limiter is canceled.
+func (r *RateLimiter) BeforeRequestContext(ctx context.Context) error {
 	r.mu.Lock()
 
 	for {
+		if err := ctx.Err(); err != nil {
+			r.mu.Unlock()
+			return err
+		}
+		if err := r.ctx.Err(); err != nil {
+			r.mu.Unlock()
+			return err
+		}
 		now := time.Now()
 
 		// If a CloudFlare backoff is active, wait until it expires before
@@ -97,7 +113,7 @@ func (r *RateLimiter) BeforeRequest() error {
 				wait := time.Until(r.pauseUntil)
 				r.logger.Debug("CloudFlare backoff active, waiting %v", wait)
 				r.mu.Unlock()
-				if err := r.sleep(wait); err != nil {
+				if err := r.sleep(ctx, wait); err != nil {
 					return err
 				}
 				r.mu.Lock()
@@ -139,7 +155,7 @@ func (r *RateLimiter) BeforeRequest() error {
 		// Budget exhausted. Wait for the next token to become available.
 		r.logger.Debug("Rate limit budget exhausted (0/%d), waiting %v for next token", r.limit.Limit, defaultRefillInterval)
 		r.mu.Unlock()
-		if err := r.sleep(defaultRefillInterval); err != nil {
+		if err := r.sleep(ctx, defaultRefillInterval); err != nil {
 			return err
 		}
 		r.mu.Lock()
@@ -223,11 +239,13 @@ func (r *RateLimiter) Wrap(userCtx context.Context) context.Context {
 	return ctx
 }
 
-func (r *RateLimiter) sleep(d time.Duration) error {
+func (r *RateLimiter) sleep(ctx context.Context, d time.Duration) error {
 	timer := time.NewTimer(d)
 	defer timer.Stop()
 
 	select {
+	case <-ctx.Done():
+		return ctx.Err()
 	case <-r.ctx.Done():
 		return r.ctx.Err()
 	case <-timer.C:
@@ -326,16 +344,9 @@ func (t *APITransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	for retries := 0; ; retries++ {
 		// --- Rate Limiter Check ---
 		// Check rate limit *before* each attempt.
-		if err := t.limiter.BeforeRequest(); err != nil {
-			// If context is canceled during wait, return the context error.
-			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
-				t.logger.Warn("Context cancelled or deadline exceeded before request", "error", err)
-				return nil, err // Return the context error
-			}
-			// Log other limiter errors but potentially allow retry logic to handle them if applicable
-			t.logger.Error("Rate limiter pre-request check failed", "error", err)
-			// Depending on the error, you might want to return immediately or let retry logic decide.
-			// For now, we'll let the retry policy check this error.
+		if err := t.limiter.BeforeRequestContext(req.Context()); err != nil {
+			t.logger.Warn("Context cancelled or deadline exceeded before request", "error", err)
+			return nil, err
 		}
 
 		// --- Prepare Request for Attempt ---
