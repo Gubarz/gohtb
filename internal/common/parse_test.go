@@ -2,7 +2,9 @@ package common
 
 import (
 	"errors"
+	"io"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/gubarz/gohtb/internal/errutil"
@@ -64,5 +66,42 @@ func TestParseSuccessRange(t *testing.T) {
 	}
 	if _, _, err := Parse(&http.Response{StatusCode: http.StatusBadRequest}, parse); err == nil {
 		t.Fatal("accepted a 400 response with a success field")
+	}
+}
+
+func TestParsePreservesBodyAndMetadata(t *testing.T) {
+	const raw = `{"message":"ok"}`
+	resp := &http.Response{
+		StatusCode: http.StatusOK,
+		Header:     http.Header{"Cf-Ray": {"example"}},
+		Body:       io.NopCloser(strings.NewReader(raw)),
+	}
+	parsed, meta, err := Parse(resp, func(r *http.Response) (*testResponse, error) {
+		defer r.Body.Close()
+		body, err := io.ReadAll(r.Body)
+		value := string(body)
+		return &testResponse{JSON200: &value}, err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if *parsed.JSON200 != raw || string(meta.Raw) != raw || meta.CFRay != "example" || meta.Headers.Get("CF-Ray") != "example" {
+		t.Errorf("parsed body = %q, metadata = %+v", *parsed.JSON200, meta)
+	}
+}
+
+func BenchmarkParse(b *testing.B) {
+	// Isolate the shared parser from schema-specific JSON decoding.
+	parse := func(r *http.Response) (*testResponse, error) {
+		return &testResponse{JSON200: new(string)}, r.Body.Close()
+	}
+	for b.Loop() {
+		resp := &http.Response{
+			StatusCode: http.StatusOK,
+			Body:       io.NopCloser(strings.NewReader(`{"message":"ok"}`)),
+		}
+		if _, _, err := Parse(resp, parse); err != nil {
+			b.Fatal(err)
+		}
 	}
 }

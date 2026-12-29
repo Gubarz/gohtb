@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -38,59 +39,72 @@ func TestRateLimiterStructuredLogs(t *testing.T) {
 	}
 }
 
-type waitLogger struct {
-	NoopLogger
-	cancel context.CancelFunc
-}
-
-// Cancel only once the limiter has decided it needs to wait.
-func (l waitLogger) Debug(string, ...any) { l.cancel() }
-
 func TestRoundTripCancellationWhileLimited(t *testing.T) {
 	for _, name := range []string{"token", "cloudflare", "limiter"} {
 		t.Run(name, func(t *testing.T) {
-			ctx, cancel := context.WithCancel(t.Context())
-			defer cancel()
-			parent, stop := context.WithCancel(t.Context())
-			defer stop()
-			logger := waitLogger{cancel: cancel}
-			if name == "limiter" {
-				logger.cancel = stop
-			}
-			limiter := NewRateLimiter(parent, logger)
-			if name == "token" {
-				limiter.limit.Remaining = 0
-			} else {
-				limiter.AfterResponse(&http.Response{
-					StatusCode: http.StatusTooManyRequests,
-					Header:     http.Header{"Server": {"cloudflare"}},
-				})
-			}
-			transport := NewAPITransport(roundTripFunc(func(*http.Request) (*http.Response, error) {
-				return nil, errors.New("canceled request reached the underlying transport")
-			}), limiter, RetryConfig{}, nil)
-			req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://example.test", nil)
-			if err != nil {
-				t.Fatal(err)
-			}
-			done := make(chan error, 1)
-			go func() {
-				_, err := transport.RoundTrip(req)
-				done <- err
-			}()
-			select {
-			case err := <-done:
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				parent, stop := context.WithCancel(t.Context())
+				defer stop()
+				limiter := NewRateLimiter(parent, nil)
+				if name == "token" {
+					limiter.limit.Remaining = 0
+				} else {
+					limiter.AfterResponse(&http.Response{
+						StatusCode: http.StatusTooManyRequests,
+						Header:     http.Header{"Server": {"cloudflare"}},
+					})
+				}
+				transport := NewAPITransport(roundTripFunc(func(*http.Request) (*http.Response, error) {
+					return nil, errors.New("canceled request reached the underlying transport")
+				}), limiter, RetryConfig{}, nil)
+				req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://example.test", nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				const delay = 10 * time.Millisecond
+				start := time.Now()
+				if name == "limiter" {
+					time.AfterFunc(delay, stop)
+				} else {
+					time.AfterFunc(delay, cancel)
+				}
+				_, err = transport.RoundTrip(req)
 				if !errors.Is(err, context.Canceled) {
 					t.Fatalf("got %v, want context.Canceled", err)
+				}
+				if elapsed := time.Since(start); elapsed != delay {
+					t.Errorf("returned after %v, want %v", elapsed, delay)
 				}
 				if limiter.limit.Remaining != 0 {
 					t.Fatal("cancellation changed the rate limit budget")
 				}
-			case <-time.After(time.Second):
-				t.Fatal("limiter did not wake on cancellation")
-			}
+			})
 		})
 	}
+}
+
+func TestConcurrentTokenRefill(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		limiter := NewRateLimiter(t.Context(), nil)
+		const requests = defaultRateLimitBurst + 2
+		done := make(chan error, requests)
+		for range requests {
+			go func() { done <- limiter.BeforeRequest() }()
+		}
+		start := time.Now()
+		for i := range requests {
+			if err := <-done; err != nil {
+				t.Fatal(err)
+			}
+			want := time.Duration(max(0, i+1-defaultRateLimitBurst)) * defaultRefillInterval
+			if elapsed := time.Since(start); elapsed != want {
+				t.Fatalf("request %d completed after %v, want %v", i+1, elapsed, want)
+			}
+		}
+	})
 }
 
 func TestExpiredRequestDoesNotConsumeToken(t *testing.T) {
@@ -164,5 +178,17 @@ func TestRetryDrainsOnlyDiscardedResponse(t *testing.T) {
 				t.Errorf("final body = %q, err = %v", data, err)
 			}
 		})
+	}
+}
+
+func BenchmarkBeforeRequestContext(b *testing.B) {
+	ctx := context.Background()
+	limiter := NewRateLimiter(ctx, nil)
+	// Measure the path with an available token, excluding refill sleeps.
+	limiter.limit = RateLimitInfo{Remaining: 1 << 30, Limit: 1 << 30}
+	for b.Loop() {
+		if err := limiter.BeforeRequestContext(ctx); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
