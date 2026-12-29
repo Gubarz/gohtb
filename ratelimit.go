@@ -77,9 +77,6 @@ func NewAPITransport(underlying http.RoundTripper, limiter *RateLimiter, retryCo
 	if retryConfig.RetryPolicy == nil {
 		retryConfig.RetryPolicy = &DefaultRetryPolicy{}
 	}
-	if retryConfig.MaxRetries <= 0 {
-		retryConfig.MaxRetries = 3 // Default to 3 retries
-	}
 
 	return &APITransport{
 		underlying:  underlying,
@@ -372,11 +369,7 @@ func (t *APITransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		// Use the latest response and error for the retry decision.
 		resp = currentResp
 		err = currentErr
-		shouldRetry := t.retryConfig.RetryPolicy.ShouldRetry(resp, err)
-
-		// --- Decide to Break or Continue ---
-		if !shouldRetry || retries >= t.retryConfig.MaxRetries {
-			// If we shouldn't retry, or we've exhausted retries, break the loop.
+		if retries >= t.retryConfig.MaxRetries || !t.retryConfig.RetryPolicy.ShouldRetry(resp, err) {
 			break
 		}
 

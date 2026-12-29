@@ -223,3 +223,41 @@ func TestCancelRetryWait(t *testing.T) {
 		})
 	}
 }
+
+func TestWithRetryAttemptCount(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		opts []Option
+		want int
+	}{
+		{"default", nil, 5},
+		{"disabled", []Option{WithRetry(RetryConfig{})}, 1},
+		{"two retries", []Option{WithRetry(RetryConfig{MaxRetries: 2})}, 3},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			client, err := New("e30.e30.", tc.opts...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tr := client.httpClient.Transport.(*APITransport)
+			tr.retryConfig.RetryPolicy = &immediateRetry{}
+			var calls int
+			tr.underlying = roundTripFunc(func(*http.Request) (*http.Response, error) {
+				calls++
+				return &http.Response{StatusCode: 503, Body: http.NoBody}, nil
+			})
+			req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, "https://example.test", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			resp, err := tr.RoundTrip(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			resp.Body.Close()
+			if calls != tc.want {
+				t.Errorf("attempts = %d, want %d", calls, tc.want)
+			}
+		})
+	}
+}

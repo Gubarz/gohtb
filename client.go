@@ -100,7 +100,7 @@ type NoopLogger = logging.NoopLogger
 
 // RetryConfig specifies the configuration for automatic request retries.
 type RetryConfig struct {
-	// MaxRetries is the maximum number of retry attempts for a failed request.
+	// MaxRetries limits attempts after the initial request. Zero or less disables retries.
 	MaxRetries int
 	// RetryPolicy determines whether a request should be retried and the wait duration.
 	// If nil, DefaultRetryPolicy is used.
@@ -271,7 +271,8 @@ func WithTimeout(timeout time.Duration) Option {
 	}
 }
 
-// WithRetry configures the automatic retry mechanism for requests.
+// WithRetry configures automatic retries. New defaults to four retries when
+// this option is omitted. WithRetry(RetryConfig{}) disables retries.
 func WithRetry(config RetryConfig) Option {
 	return func(c *Client) {
 		c.retryConfig = config
