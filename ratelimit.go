@@ -24,6 +24,9 @@ const (
 	// budget when operating without server-provided rate limit headers.
 	// 250ms means 4 tokens/second sustained throughput after the initial burst.
 	defaultRefillInterval = 250 * time.Millisecond
+
+	// Limit how much of an abandoned retry response we read for connection reuse.
+	maxRetryDrainBytes = 4 << 10
 )
 
 type RetryPolicy interface {
@@ -377,9 +380,12 @@ func (t *APITransport) RoundTrip(req *http.Request) (*http.Response, error) {
 			break
 		}
 
-		// Close the current response body before retrying to avoid leaking
-		// connections/file descriptors across attempts.
+		// HTTP/1 transports may need EOF to reuse the connection. HTTP/2
+		// can close the stream without discarding the whole connection.
 		if resp != nil && resp.Body != nil {
+			if resp.ProtoMajor < 2 && resp.ContentLength <= maxRetryDrainBytes && req.Context().Err() == nil {
+				_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxRetryDrainBytes))
+			}
 			_ = resp.Body.Close()
 		}
 

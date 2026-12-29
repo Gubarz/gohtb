@@ -3,6 +3,7 @@ package gohtb
 import (
 	"context"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -101,5 +102,67 @@ func TestExpiredRequestDoesNotConsumeToken(t *testing.T) {
 	}
 	if limiter.limit.Remaining != defaultRateLimitBurst {
 		t.Fatal("expired request consumed a token")
+	}
+}
+
+type immediateRetry struct{ DefaultRetryPolicy }
+
+func (*immediateRetry) Wait(int) time.Duration { return 0 }
+
+type trackedBody struct {
+	*strings.Reader
+	closed bool
+}
+
+func (b *trackedBody) Close() error {
+	b.closed = true
+	return nil
+}
+
+func TestRetryDrainsOnlyDiscardedResponse(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		proto    int
+		size     int
+		length   int64
+		wantRead int
+	}{
+		{"small", 1, 10, 10, 10},
+		{"unknown length", 1, 8192, -1, 4096},
+		{"known large", 1, 8192, 8192, 0},
+		{"HTTP/2", 2, 10, 10, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			first := &trackedBody{Reader: strings.NewReader(strings.Repeat("x", tc.size))}
+			last := &trackedBody{Reader: strings.NewReader("final")}
+			calls := 0
+			underlying := roundTripFunc(func(*http.Request) (*http.Response, error) {
+				calls++
+				if calls == 1 {
+					return &http.Response{StatusCode: 503, ProtoMajor: tc.proto, ContentLength: tc.length, Body: first}, nil
+				}
+				if !first.closed || tc.size-first.Len() != tc.wantRead {
+					t.Errorf("before retry: closed = %t, bytes read = %d, want %d", first.closed, tc.size-first.Len(), tc.wantRead)
+				}
+				return &http.Response{StatusCode: 503, Body: last}, nil
+			})
+			config := RetryConfig{MaxRetries: 1, RetryPolicy: &immediateRetry{}}
+			transport := NewAPITransport(underlying, NewRateLimiter(t.Context(), nil), config, nil)
+			req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, "https://example.test", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			resp, err := transport.RoundTrip(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resp.Body.Close()
+			if calls != 2 || last.closed {
+				t.Fatalf("calls = %d, final response closed = %t", calls, last.closed)
+			}
+			if data, err := io.ReadAll(resp.Body); err != nil || string(data) != "final" {
+				t.Errorf("final body = %q, err = %v", data, err)
+			}
+		})
 	}
 }
