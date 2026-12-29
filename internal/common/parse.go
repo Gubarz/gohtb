@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"reflect"
+	"strconv"
 	"strings"
 
 	"github.com/gubarz/gohtb/internal/errutil"
@@ -60,7 +61,7 @@ func Parse[T any](
 				if jsonField.IsValid() && jsonField.Kind() == reflect.Ptr && !jsonField.IsNil() {
 					jsonFound = true
 
-					if field.Name != "JSON200" {
+					if !isSuccessField(field.Name, meta.StatusCode) {
 						parsed, err = errutil.UnwrapFailure(
 							fmt.Errorf("%+v", jsonField.Interface()),
 							raw,
@@ -81,4 +82,16 @@ func Parse[T any](
 	}
 
 	return parsed, meta, nil
+}
+
+// Generated clients use either an exact response code (JSON201) or a range (JSON2XX).
+func isSuccessField(name string, status int) bool {
+	if status < http.StatusOK || status >= http.StatusMultipleChoices {
+		return false
+	}
+	if name == "JSON2XX" {
+		return true
+	}
+	code, err := strconv.Atoi(strings.TrimPrefix(name, "JSON"))
+	return err == nil && code == status
 }

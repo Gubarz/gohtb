@@ -301,7 +301,7 @@ type OwnResponse struct {
 //	if err != nil {
 //		log.Fatal(err)
 //	}
-//	fmt.Printf("Flag accepted: %t\n", result.Data.Success)
+//	fmt.Println(result.Data.Message)
 func (h *Handle) Own(ctx context.Context, taskId int, flag string) (OwnResponse, error) {
 	body := v4Client.PostSherlockTasksFlagJSONRequestBody{
 		Flag: flag,

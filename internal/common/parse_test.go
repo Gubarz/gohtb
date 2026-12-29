@@ -55,3 +55,14 @@ func TestSafeStatusMethod(t *testing.T) {
 		t.Errorf("nil pointer: got %d", got)
 	}
 }
+
+func TestParseSuccessRange(t *testing.T) {
+	type result struct{ JSON2XX *string }
+	parse := func(*http.Response) (*result, error) { return &result{JSON2XX: new(string)}, nil }
+	if _, _, err := Parse(&http.Response{StatusCode: http.StatusAccepted}, parse); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := Parse(&http.Response{StatusCode: http.StatusBadRequest}, parse); err == nil {
+		t.Fatal("accepted a 400 response with a success field")
+	}
+}
