@@ -192,3 +192,34 @@ func BenchmarkBeforeRequestContext(b *testing.B) {
 		}
 	}
 }
+
+func TestCancelRetryWait(t *testing.T) {
+	for _, name := range []string{"http failure", "transport timeout"} {
+		t.Run(name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://example.test", nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				body := &trackedBody{Reader: strings.NewReader("retry")}
+				underlying := roundTripFunc(func(*http.Request) (*http.Response, error) {
+					if name == "transport timeout" {
+						return nil, context.DeadlineExceeded
+					}
+					return &http.Response{StatusCode: 503, Body: body}, nil
+				})
+				tr := NewAPITransport(underlying, NewRateLimiter(t.Context(), nil), RetryConfig{MaxRetries: 1}, nil)
+				time.AfterFunc(time.Millisecond, cancel)
+				resp, err := tr.RoundTrip(req)
+				if resp != nil || !errors.Is(err, context.Canceled) {
+					t.Fatalf("got (%v, %v), want (nil, context.Canceled)", resp, err)
+				}
+				if name == "http failure" && !body.closed {
+					t.Fatal("discarded body left open")
+				}
+			})
+		})
+	}
+}

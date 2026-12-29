@@ -416,12 +416,7 @@ func (t *APITransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		select {
 		case <-req.Context().Done():
 			t.logger.Warn("Request context cancelled during retry wait", "error", req.Context().Err())
-			// Return the latest response/error along with the context error
-			// It might be more informative than just the context error alone.
-			if err == nil { // If the last attempt had no error, return the context error
-				err = req.Context().Err()
-			}
-			return resp, err // Return last known state + context error
+			return nil, req.Context().Err()
 		case <-time.After(waitTime):
 			// Continue to the next iteration after waiting.
 		}
