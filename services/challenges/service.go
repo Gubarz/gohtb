@@ -20,7 +20,6 @@ type ChallengeQuery struct {
 	difficulty v4Client.Difficulty
 	category   v4Client.Category
 	keyword    v4Client.Keyword
-	todo       v4Client.GetChallengesParamsTodo
 	page       int
 	perPage    int
 }

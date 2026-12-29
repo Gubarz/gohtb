@@ -274,7 +274,6 @@ func (q *ChallengeQuery) fetchResults(ctx context.Context) (ChallengeListRespons
 	params := &v4Client.GetChallengesParams{
 		Page:    &q.page,
 		PerPage: &q.perPage,
-		Todo:    &q.todo,
 	}
 
 	if q.difficulty != nil {
