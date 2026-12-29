@@ -9,8 +9,6 @@ import (
 	v4Client "github.com/gubarz/gohtb/httpclient/v4"
 	v5Client "github.com/gubarz/gohtb/httpclient/v5"
 	"github.com/gubarz/gohtb/internal/common"
-	"github.com/gubarz/gohtb/internal/errutil"
-	"github.com/gubarz/gohtb/internal/extract"
 	"github.com/gubarz/gohtb/internal/ptr"
 	"github.com/gubarz/gohtb/internal/service"
 )
@@ -128,23 +126,8 @@ func (h *Handle) DownloadUDP(ctx context.Context) (VPNFileResponse, error) {
 		h.id,
 	)
 
-	raw := extract.Raw(resp)
-
-	if err != nil || resp == nil || len(raw) == 0 {
-		return errutil.UnwrapFailure(err, raw, common.SafeStatus(resp), func(raw []byte) VPNFileResponse {
-			return VPNFileResponse{ResponseMeta: common.ResponseMeta{Raw: raw}}
-		})
-	}
-
-	return VPNFileResponse{
-		Data: raw,
-		ResponseMeta: common.ResponseMeta{
-			Raw:        raw,
-			StatusCode: resp.StatusCode,
-			Headers:    resp.Header,
-			CFRay:      resp.Header.Get("CF-Ray"),
-		},
-	}, nil
+	data, meta, err := common.ReadDownload(resp, err)
+	return VPNFileResponse{Data: data, ResponseMeta: meta}, err
 }
 
 // DownloadTCP downloads the OpenVPN configuration file for the specified VPN endpoint using TCP.
@@ -162,23 +145,8 @@ func (h *Handle) DownloadTCP(ctx context.Context) (VPNFileResponse, error) {
 		h.id,
 	)
 
-	raw := extract.Raw(resp)
-
-	if err != nil || resp == nil || len(raw) == 0 {
-		return errutil.UnwrapFailure(err, raw, common.SafeStatus(resp), func(raw []byte) VPNFileResponse {
-			return VPNFileResponse{ResponseMeta: common.ResponseMeta{Raw: raw}}
-		})
-	}
-
-	return VPNFileResponse{
-		Data: raw,
-		ResponseMeta: common.ResponseMeta{
-			Raw:        raw,
-			StatusCode: resp.StatusCode,
-			Headers:    resp.Header,
-			CFRay:      resp.Header.Get("CF-Ray"),
-		},
-	}, nil
+	data, meta, err := common.ReadDownload(resp, err)
+	return VPNFileResponse{Data: data, ResponseMeta: meta}, err
 }
 
 // Status retrieves the current VPN connection status information.

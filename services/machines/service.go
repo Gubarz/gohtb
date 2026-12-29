@@ -9,8 +9,6 @@ import (
 	v4Client "github.com/gubarz/gohtb/httpclient/v4"
 	v5Client "github.com/gubarz/gohtb/httpclient/v5"
 	"github.com/gubarz/gohtb/internal/common"
-	"github.com/gubarz/gohtb/internal/errutil"
-	"github.com/gubarz/gohtb/internal/extract"
 	"github.com/gubarz/gohtb/internal/service"
 	"github.com/gubarz/gohtb/services/vms"
 )
@@ -560,23 +558,8 @@ func (h *Handle) Writeup(ctx context.Context) (WriteupResponse, error) {
 		h.id,
 	)
 
-	raw := extract.Raw(resp)
-
-	if err != nil || resp == nil {
-		return errutil.UnwrapFailure(err, raw, common.SafeStatus(resp), func(raw []byte) WriteupResponse {
-			return WriteupResponse{ResponseMeta: common.ResponseMeta{Raw: raw}}
-		})
-	}
-
-	return WriteupResponse{
-		Data: raw,
-		ResponseMeta: common.ResponseMeta{
-			Raw:        raw,
-			StatusCode: resp.StatusCode,
-			Headers:    resp.Header,
-			CFRay:      resp.Header.Get("CF-Ray"),
-		},
-	}, nil
+	data, meta, err := common.ReadDownload(resp, err)
+	return WriteupResponse{Data: data, ResponseMeta: meta}, err
 }
 
 type AdventureData = v4Client.MachinesAdventureResponse

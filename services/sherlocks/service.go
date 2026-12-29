@@ -6,8 +6,6 @@ import (
 
 	v4Client "github.com/gubarz/gohtb/httpclient/v4"
 	"github.com/gubarz/gohtb/internal/common"
-	"github.com/gubarz/gohtb/internal/errutil"
-	"github.com/gubarz/gohtb/internal/extract"
 	"github.com/gubarz/gohtb/internal/service"
 )
 
@@ -419,21 +417,6 @@ func (h *Handle) WriteupOfficial(ctx context.Context) (WriteupOfficialResponse, 
 		h.id,
 	)
 
-	raw := extract.Raw(resp)
-
-	if err != nil || resp == nil {
-		return errutil.UnwrapFailure(err, raw, common.SafeStatus(resp), func(raw []byte) WriteupOfficialResponse {
-			return WriteupOfficialResponse{ResponseMeta: common.ResponseMeta{Raw: raw}}
-		})
-	}
-
-	return WriteupOfficialResponse{
-		Data: raw,
-		ResponseMeta: common.ResponseMeta{
-			Raw:        raw,
-			StatusCode: resp.StatusCode,
-			Headers:    resp.Header,
-			CFRay:      resp.Header.Get("CF-Ray"),
-		},
-	}, nil
+	data, meta, err := common.ReadDownload(resp, err)
+	return WriteupOfficialResponse{Data: data, ResponseMeta: meta}, err
 }

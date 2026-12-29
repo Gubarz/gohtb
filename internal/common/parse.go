@@ -12,24 +12,22 @@ import (
 	"github.com/gubarz/gohtb/internal/extract"
 )
 
+func responseMeta(resp *http.Response, raw []byte) ResponseMeta {
+	meta := ResponseMeta{Raw: raw, StatusCode: SafeStatus(resp)}
+	if resp != nil {
+		meta.Headers = resp.Header
+		meta.CFRay = resp.Header.Get("CF-Ray")
+	}
+	return meta
+}
+
 func Parse[T any](
 	resp *http.Response,
 	parse func(*http.Response) (*T, error),
 ) (parsed *T, meta ResponseMeta, err error) {
 	raw := extract.Raw(resp)
 
-	var cfRay string
-	var headers http.Header
-	if resp != nil && resp.Header != nil {
-		cfRay = resp.Header.Get("CF-Ray")
-		headers = resp.Header
-	}
-	meta = ResponseMeta{
-		Raw:        raw,
-		StatusCode: SafeStatus(resp),
-		Headers:    headers,
-		CFRay:      cfRay,
-	}
+	meta = responseMeta(resp, raw)
 
 	if resp == nil {
 		parsed, err = errutil.UnwrapFailure(errors.New("nil HTTP response"), raw, meta.StatusCode, func([]byte) *T { return nil })

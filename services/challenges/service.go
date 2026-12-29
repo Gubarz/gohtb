@@ -2,14 +2,11 @@ package challenges
 
 import (
 	"context"
-	"io"
 	"net/http"
 	"strconv"
 
 	v4Client "github.com/gubarz/gohtb/httpclient/v4"
 	"github.com/gubarz/gohtb/internal/common"
-	"github.com/gubarz/gohtb/internal/errutil"
-	"github.com/gubarz/gohtb/internal/extract"
 	"github.com/gubarz/gohtb/internal/service"
 	"github.com/gubarz/gohtb/services/containers"
 )
@@ -514,23 +511,8 @@ func (h *Handle) WriteupOfficial(ctx context.Context) (WriteupOfficialResponse, 
 		h.id,
 	)
 
-	raw := extract.Raw(resp)
-
-	if err != nil || resp == nil {
-		return errutil.UnwrapFailure(err, raw, common.SafeStatus(resp), func(raw []byte) WriteupOfficialResponse {
-			return WriteupOfficialResponse{ResponseMeta: common.ResponseMeta{Raw: raw}}
-		})
-	}
-
-	return WriteupOfficialResponse{
-		Data: raw,
-		ResponseMeta: common.ResponseMeta{
-			Raw:        raw,
-			StatusCode: resp.StatusCode,
-			Headers:    resp.Header,
-			CFRay:      resp.Header.Get("CF-Ray"),
-		},
-	}, nil
+	data, meta, err := common.ReadDownload(resp, err)
+	return WriteupOfficialResponse{Data: data, ResponseMeta: meta}, err
 }
 
 type ChallengeDownloadLink = v4Client.DownloadLink
@@ -609,11 +591,10 @@ func (h *Handle) Download(ctx context.Context) ([]byte, error) {
 		return nil, err
 	}
 
-	resp, err := http.Get(link.Data.Url)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link.Data.Url, nil)
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
-
-	return io.ReadAll(resp.Body)
+	data, _, err := common.ReadDownload(http.DefaultClient.Do(req))
+	return data, err
 }
