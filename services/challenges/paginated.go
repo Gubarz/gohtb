@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 
 	v4Client "github.com/gubarz/gohtb/httpclient/v4"
 	"github.com/gubarz/gohtb/internal/common"
@@ -12,7 +13,7 @@ import (
 
 const (
 	SortByChallenge   = v4Client.GetChallengesParamsSortBy("Challenge")
-	SortByCategory    = v4Client.GetChallengesParamsSortBy("Catagory")
+	SortByCategory    = "category_name"
 	SortByRating      = v4Client.GetChallengesParamsSortBy("Rating")
 	SortByUsersSolves = v4Client.GetChallengesParamsSortBy("Solves")
 	SortByReleaseDate = v4Client.GetChallengesParamsSortBy("ReleaseDate")
@@ -129,20 +130,24 @@ func (q *ChallengeQuery) ByCategoryList(val ...int) *ChallengeQuery {
 }
 
 // SortedBy sets the field to sort results by.
-// Valid values include "Challenge", "Category", "Rating", "Solves", and "ReleaseDate".
+// Use SortByCategory to sort by category name.
 // Returns a new ChallengeQuery that can be further chained with Ascending() or Descending().
 //
 // Example:
 //
-//	challenges, err := query.SortedBy("Rating").Descending().Results(ctx)
+//	results, err := query.SortedBy(challenges.SortByCategory).Ascending().PerPage(15).Results(ctx)
 //	if err != nil {
 //		log.Fatal(err)
 //	}
-//	fmt.Printf("Sorted challenges: %d\n", len(challenges.Data))
+//	fmt.Printf("Sorted challenges: %d\n", len(results.Data))
 func (q *ChallengeQuery) SortedBy(field string) *ChallengeQuery {
 	qc := ptr.Clone(q)
-	sortBy := v4Client.GetChallengesParamsSortBy(field)
-	qc.sortBy = sortBy
+	switch strings.ToLower(field) {
+	case "category", "catagory", SortByCategory:
+		qc.sortBy = v4Client.GetChallengesParamsSortByCategoryName
+	default:
+		qc.sortBy = v4Client.GetChallengesParamsSortBy(field)
+	}
 	return qc
 }
 
