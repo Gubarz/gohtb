@@ -154,6 +154,12 @@ func New(token string, options ...Option) (*Client, error) {
 	for _, option := range options {
 		option(c)
 	}
+	if c.logger == nil {
+		c.logger = NoopLogger{}
+	}
+	if !c.debug {
+		c.logger = withoutDebug{c.logger}
+	}
 
 	var finalHTTPClient *http.Client
 	if c.httpClient != nil {
@@ -248,7 +254,12 @@ func wireServices(c *Client) {
 	c.VPN = vpn.NewService(c.asServiceClient())
 }
 
-// WithDebug enables or disables debug logging within the client's internal operations.
+type withoutDebug struct{ Logger }
+
+func (withoutDebug) Debug(string, ...any) {}
+
+// WithDebug controls whether the client sends debug events to the logger supplied
+// through WithLogger. Debug events are disabled by default.
 func WithDebug(debug bool) Option {
 	return func(c *Client) {
 		c.debug = debug
