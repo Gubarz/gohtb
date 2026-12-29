@@ -148,6 +148,7 @@ func (q *MachineQuery) ByOS(val string) *MachineQuery {
 }
 
 // ByOSList filters machines by multiple operating systems.
+// Repeated calls add to the existing filter.
 // Valid values include "Linux" and "Windows".
 // Returns a new MachineQuery that can be further chained.
 //
@@ -160,15 +161,12 @@ func (q *MachineQuery) ByOS(val string) *MachineQuery {
 //	fmt.Printf("Linux/Windows machines: %d\n", len(machines.Data))
 func (q *MachineQuery) ByOSList(val ...string) *MachineQuery {
 	qc := ptr.Clone(q)
-	lowercased := make([]string, len(val))
-	for i, v := range val {
-		lowercased[i] = strings.ToLower(v)
-	}
-	qc.os = append(append([]string{}, q.os...), lowercased...)
+	qc.os = common.AppendLower(q.os, val)
 	return qc
 }
 
 // ByDifficultyList filters machines by multiple difficulty levels.
+// Repeated calls add to the existing filter.
 // Valid values are "Easy", "Medium", "Hard", and "Insane".
 // Returns a new MachineQuery that can be further chained.
 //
@@ -181,11 +179,7 @@ func (q *MachineQuery) ByOSList(val ...string) *MachineQuery {
 //	fmt.Printf("Hard/Insane machines: %d\n", len(machines.Data))
 func (q *MachineQuery) ByDifficultyList(val ...string) *MachineQuery {
 	qc := ptr.Clone(q)
-	lowercased := make([]string, len(val))
-	for i, v := range val {
-		lowercased[i] = strings.ToLower(v)
-	}
-	qc.difficulty = append(append([]string{}, q.difficulty...), lowercased...)
+	qc.difficulty = common.AppendLower(q.difficulty, val)
 	return qc
 }
 
@@ -205,6 +199,7 @@ func (q *MachineQuery) ByDifficulty(val string) *MachineQuery {
 }
 
 // ByStateList filters machines by one or more lifecycle states.
+// Repeated calls add to the existing filter.
 // Valid values include "active", "retired", and "unreleased".
 //
 // Example:
@@ -216,11 +211,7 @@ func (q *MachineQuery) ByDifficulty(val string) *MachineQuery {
 //	fmt.Printf("Machines in selected states: %d\n", len(machines.Data))
 func (q *MachineQuery) ByStateList(val ...string) *MachineQuery {
 	qc := ptr.Clone(q)
-	lowercased := make([]string, len(val))
-	for i, v := range val {
-		lowercased[i] = strings.ToLower(v)
-	}
-	qc.state = append(append([]string{}, q.state...), lowercased...)
+	qc.state = common.AppendLower(q.state, val)
 	return qc
 }
 

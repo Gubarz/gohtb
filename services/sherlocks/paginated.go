@@ -3,7 +3,7 @@ package sherlocks
 import (
 	"context"
 	"errors"
-	"strings"
+	"slices"
 
 	v4Client "github.com/gubarz/gohtb/httpclient/v4"
 	"github.com/gubarz/gohtb/internal/common"
@@ -47,6 +47,7 @@ func (q *SherlockQuery) ByState(val string) *SherlockQuery {
 }
 
 // ByStateList filters Sherlocks by multiple states.
+// Repeated calls add to the existing filter.
 // Valid values are "active", "retired", and "unreleased".
 // Returns a new SherlockQuery that can be further chained.
 //
@@ -59,11 +60,7 @@ func (q *SherlockQuery) ByState(val string) *SherlockQuery {
 //	fmt.Printf("Sherlocks found: %d\n", len(sherlocks.Data))
 func (q *SherlockQuery) ByStateList(val ...string) *SherlockQuery {
 	qc := ptr.Clone(q)
-	lowercased := make([]string, len(val))
-	for i, v := range val {
-		lowercased[i] = strings.ToLower(v)
-	}
-	qc.state = lowercased
+	qc.state = common.AppendLower(q.state, val)
 	return qc
 }
 
@@ -83,6 +80,7 @@ func (q *SherlockQuery) ByDifficulty(val string) *SherlockQuery {
 }
 
 // ByDifficultyList filters Sherlocks by multiple difficulty levels.
+// Repeated calls add to the existing filter.
 // Valid values are "Easy", "Medium", "Hard", and "Insane".
 // Returns a new SherlockQuery that can be further chained.
 //
@@ -95,11 +93,7 @@ func (q *SherlockQuery) ByDifficulty(val string) *SherlockQuery {
 //	fmt.Printf("Hard/Insane sherlocks: %d\n", len(sherlocks.Data))
 func (q *SherlockQuery) ByDifficultyList(val ...string) *SherlockQuery {
 	qc := ptr.Clone(q)
-	lowercased := make([]string, len(val))
-	for i, v := range val {
-		lowercased[i] = strings.ToLower(v)
-	}
-	qc.difficulty = lowercased
+	qc.difficulty = common.AppendLower(q.difficulty, val)
 	return qc
 }
 
@@ -119,6 +113,7 @@ func (q *SherlockQuery) ByCategory(val ...int) *SherlockQuery {
 }
 
 // ByCategoryList filters Sherlocks by multiple category IDs.
+// Repeated calls add to the existing filter.
 // Category IDs are typically obtained from category listings.
 // Returns a new SherlockQuery that can be further chained.
 //
@@ -131,7 +126,7 @@ func (q *SherlockQuery) ByCategory(val ...int) *SherlockQuery {
 //	fmt.Printf("Category matches: %d\n", len(sherlocks.Data))
 func (q *SherlockQuery) ByCategoryList(val ...int) *SherlockQuery {
 	qc := ptr.Clone(q)
-	qc.category = val
+	qc.category = slices.Concat(q.category, val)
 	return qc
 }
 

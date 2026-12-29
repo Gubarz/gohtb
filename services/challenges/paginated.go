@@ -3,7 +3,7 @@ package challenges
 import (
 	"context"
 	"errors"
-	"strings"
+	"slices"
 
 	v4Client "github.com/gubarz/gohtb/httpclient/v4"
 	"github.com/gubarz/gohtb/internal/common"
@@ -45,6 +45,7 @@ func (q *ChallengeQuery) ByState(val string) *ChallengeQuery {
 }
 
 // ByStateList filters challenges by multiple states.
+// Repeated calls add to the existing filter.
 // Valid values are "active", "retired", and "unreleased".
 // Returns a new ChallengeQuery that can be further chained.
 //
@@ -57,11 +58,7 @@ func (q *ChallengeQuery) ByState(val string) *ChallengeQuery {
 //	fmt.Printf("Challenges found: %d\n", len(challenges.Data))
 func (q *ChallengeQuery) ByStateList(val ...string) *ChallengeQuery {
 	qc := ptr.Clone(q)
-	lowercased := make([]string, len(val))
-	for i, v := range val {
-		lowercased[i] = strings.ToLower(v)
-	}
-	qc.state = lowercased
+	qc.state = common.AppendLower(q.state, val)
 	return qc
 }
 
@@ -81,6 +78,7 @@ func (q *ChallengeQuery) ByDifficulty(val string) *ChallengeQuery {
 }
 
 // ByDifficultyList filters challenges by multiple difficulty levels.
+// Repeated calls add to the existing filter.
 // Valid values are "Easy", "Medium", "Hard", and "Insane".
 // Returns a new ChallengeQuery that can be further chained.
 //
@@ -93,11 +91,7 @@ func (q *ChallengeQuery) ByDifficulty(val string) *ChallengeQuery {
 //	fmt.Printf("Hard/Insane challenges: %d\n", len(challenges.Data))
 func (q *ChallengeQuery) ByDifficultyList(val ...string) *ChallengeQuery {
 	qc := ptr.Clone(q)
-	lowercased := make([]string, len(val))
-	for i, v := range val {
-		lowercased[i] = strings.ToLower(v)
-	}
-	qc.difficulty = lowercased
+	qc.difficulty = common.AppendLower(q.difficulty, val)
 	return qc
 }
 
@@ -117,6 +111,7 @@ func (q *ChallengeQuery) ByCategory(val ...int) *ChallengeQuery {
 }
 
 // ByCategoryList filters challenges by multiple category IDs.
+// Repeated calls add to the existing filter.
 // Category IDs are typically obtained from category listings.
 // Returns a new ChallengeQuery that can be further chained.
 //
@@ -129,7 +124,7 @@ func (q *ChallengeQuery) ByCategory(val ...int) *ChallengeQuery {
 //	fmt.Printf("Category matches: %d\n", len(challenges.Data))
 func (q *ChallengeQuery) ByCategoryList(val ...int) *ChallengeQuery {
 	qc := ptr.Clone(q)
-	qc.category = val
+	qc.category = slices.Concat(q.category, val)
 	return qc
 }
 
