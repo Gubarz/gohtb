@@ -6,7 +6,6 @@ import (
 
 	v4Client "github.com/gubarz/gohtb/httpclient/v4"
 	"github.com/gubarz/gohtb/internal/common"
-	"github.com/gubarz/gohtb/internal/errutil"
 	"github.com/gubarz/gohtb/internal/service"
 )
 
@@ -158,8 +157,7 @@ type CountryRankingsByMembersResponse struct {
 //	fmt.Printf("Country members: %d\n", len(members.Data.Items))
 func (c *Country) Members(ctx context.Context) (CountryRankingsByMembersResponse, error) {
 	if c.shortName == "" {
-		_, apiErr := errutil.UnwrapFailure[common.ResponseMeta](errors.New("country short name is required"), nil, 0, nil)
-		return CountryRankingsByMembersResponse{ResponseMeta: common.ResponseMeta{}}, apiErr
+		return CountryRankingsByMembersResponse{}, errors.New("country short name is required")
 	}
 	resp, err := c.client.V4().GetRankingsCountryUSMembers(c.client.Limiter().Wrap(ctx),
 		c.shortName)
