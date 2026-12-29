@@ -13,6 +13,8 @@ import (
 	"github.com/gubarz/gohtb/services/vms"
 )
 
+// PagingMeta describes the last page fetched. Count is the number of machines
+// returned to the caller, including all pages combined for AllResults.
 type PagingMeta struct {
 	CurrentPage int
 	PerPage     int
@@ -20,6 +22,7 @@ type PagingMeta struct {
 	TotalPages  int
 	Count       int
 }
+
 type DifficultyChart = v4Client.DifficultyChart1
 
 type MachinesData struct {

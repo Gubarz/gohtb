@@ -411,8 +411,16 @@ func (q *MachineQuery) fetchResults(ctx context.Context) (MachinesResponse, erro
 	if err != nil {
 		return MachinesResponse{ResponseMeta: meta}, err
 	}
+	page := parsed.JSON200.Meta
 	return MachinesResponse{
-		Data:         wrapMachinesData(parsed.JSON200.Data),
+		Data: wrapMachinesData(parsed.JSON200.Data),
+		Pagination: PagingMeta{
+			CurrentPage: page.CurrentPage,
+			PerPage:     page.PerPage,
+			Total:       page.Total,
+			TotalPages:  page.LastPage,
+			Count:       len(parsed.JSON200.Data),
+		},
 		ResponseMeta: meta,
 	}, nil
 }
@@ -425,7 +433,7 @@ func wrapMachinesData(items []v5Client.MachinesItem) MachinesDataItems {
 	return out
 }
 
-// Results executes the query and returns the current page of unreleased machines.
+// Results executes the query and returns the current page of machines.
 // This method should be called last in the query chain to fetch the actual data.
 //
 // Example:
@@ -443,7 +451,7 @@ func (q *MachineQuery) Results(ctx context.Context) (MachinesResponse, error) {
 	return q.fetchResults(ctx)
 }
 
-// AllResults executes the query and returns all pages of unreleased machines.
+// AllResults executes the query and returns all pages of machines.
 // This method automatically paginates through all available results.
 // Use with caution for large datasets as it may consume significant memory.
 //
@@ -458,10 +466,7 @@ func (q *MachineQuery) Results(ctx context.Context) (MachinesResponse, error) {
 //	fmt.Printf("Total machines found: %d\n", len(allMachines.Data))
 func (q *MachineQuery) AllResults(ctx context.Context) (MachinesResponse, error) {
 	var all MachinesDataItems
-	page := 1
-	var meta common.ResponseMeta
-
-	for {
+	for page := 1; ; page++ {
 		qp := ptr.Clone(q)
 		qp.page = page
 
@@ -472,19 +477,16 @@ func (q *MachineQuery) AllResults(ctx context.Context) (MachinesResponse, error)
 
 		all = append(all, resp.Data...)
 
-		meta = resp.ResponseMeta
-
-		if len(resp.Data) < q.perPage {
-			break
+		done := len(resp.Data) < q.perPage
+		if last := resp.Pagination.TotalPages; last > 0 {
+			done = page >= last
 		}
-
-		page++
+		if done || len(resp.Data) == 0 {
+			resp.Data = all
+			resp.Pagination.Count = len(all)
+			return resp, nil
+		}
 	}
-
-	return MachinesResponse{
-		Data:         all,
-		ResponseMeta: meta,
-	}, nil
 }
 
 // First executes the query and returns the first result of machines.
@@ -507,8 +509,7 @@ func (q *MachineQuery) First(ctx context.Context) (MachinesResponse, error) {
 	if len(resp.Data) == 0 {
 		return MachinesResponse{}, errors.New("no results found")
 	}
-	return MachinesResponse{
-		Data:         resp.Data[:1],
-		ResponseMeta: resp.ResponseMeta,
-	}, nil
+	resp.Data = resp.Data[:1]
+	resp.Pagination.Count = 1
+	return resp, nil
 }
