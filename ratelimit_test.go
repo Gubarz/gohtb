@@ -3,7 +3,9 @@ package gohtb
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 )
@@ -12,6 +14,27 @@ type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
 	return f(req)
+}
+
+func TestRateLimiterStructuredLogs(t *testing.T) {
+	var buf strings.Builder
+	logger := slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug}))
+	limiter := NewRateLimiter(t.Context(), logger)
+	limiter.AfterResponse(&http.Response{Header: http.Header{
+		"X-Ratelimit-Remaining": {"3"},
+		"X-Ratelimit-Limit":     {"7"},
+	}})
+	limiter.AfterResponse(&http.Response{})
+	limiter.AfterResponse(&http.Response{
+		StatusCode: http.StatusTooManyRequests,
+		Header:     http.Header{"Server": {"cloudflare"}},
+	})
+	logs := buf.String()
+	if strings.Contains(logs, "!BADKEY") || strings.Contains(logs, "%") ||
+		!strings.Contains(logs, "remaining=3") || !strings.Contains(logs, "limit=7") ||
+		!strings.Contains(logs, "wait_duration=10s") {
+		t.Errorf("unexpected structured logs:\n%s", logs)
+	}
 }
 
 type waitLogger struct {

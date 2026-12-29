@@ -111,7 +111,7 @@ func (r *RateLimiter) BeforeRequestContext(ctx context.Context) error {
 		if !r.pauseUntil.IsZero() {
 			if now.Before(r.pauseUntil) {
 				wait := time.Until(r.pauseUntil)
-				r.logger.Debug("CloudFlare backoff active, waiting %v", wait)
+				r.logger.Debug("Cloudflare backoff active", "wait_duration", wait)
 				r.mu.Unlock()
 				if err := r.sleep(ctx, wait); err != nil {
 					return err
@@ -124,7 +124,7 @@ func (r *RateLimiter) BeforeRequestContext(ctx context.Context) error {
 			r.pauseUntil = time.Time{}
 			r.limit.Remaining = r.limit.Limit
 			r.lastRefill = now
-			r.logger.Debug("CloudFlare backoff expired, refilled to %d/%d", r.limit.Remaining, r.limit.Limit)
+			r.logger.Debug("Cloudflare backoff expired", "remaining", r.limit.Remaining, "limit", r.limit.Limit)
 		}
 
 		// Time-based token refill: add tokens based on elapsed time since
@@ -153,7 +153,7 @@ func (r *RateLimiter) BeforeRequestContext(ctx context.Context) error {
 		}
 
 		// Budget exhausted. Wait for the next token to become available.
-		r.logger.Debug("Rate limit budget exhausted (0/%d), waiting %v for next token", r.limit.Limit, defaultRefillInterval)
+		r.logger.Debug("Rate limit budget exhausted", "limit", r.limit.Limit, "wait_duration", defaultRefillInterval)
 		r.mu.Unlock()
 		if err := r.sleep(ctx, defaultRefillInterval); err != nil {
 			return err
@@ -178,7 +178,7 @@ func (r *RateLimiter) AfterResponse(resp *http.Response) {
 		backoff := 10 * time.Second
 		r.pauseUntil = time.Now().Add(backoff)
 		r.limit.Remaining = 0
-		r.logger.Info("CloudFlare 429 detected, global backoff for %v", backoff)
+		r.logger.Info("Cloudflare 429 detected", "wait_duration", backoff)
 		r.mu.Unlock()
 		return
 	}
@@ -199,11 +199,11 @@ func (r *RateLimiter) AfterResponse(resp *http.Response) {
 		// Reset the refill baseline so the time-based refill doesn't
 		// immediately add phantom tokens on top of the server's value.
 		r.lastRefill = time.Now()
-		r.logger.Debug("Rate limit updated from headers — remaining: %d, limit: %d, reset: %v", remain, limit, reset)
+		r.logger.Debug("Rate limit updated from headers", "remaining", remain, "limit", limit, "reset", reset)
 	} else {
 		// No rate limit headers returned. The time-based refill in
 		// BeforeRequest handles pacing; nothing to adjust here.
-		r.logger.Debug("Rate limit headers missing; current state — remaining: %d/%d", r.limit.Remaining, r.limit.Limit)
+		r.logger.Debug("Rate limit headers missing", "remaining", r.limit.Remaining, "limit", r.limit.Limit)
 	}
 }
 
