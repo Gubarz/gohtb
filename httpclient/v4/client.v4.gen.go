@@ -243,6 +243,7 @@ func (e SherlockSortBy) Valid() bool {
 
 // Defines values for SortBy.
 const (
+	SortByCategoryName   SortBy = "category_name"
 	SortByName           SortBy = "name"
 	SortByRating         SortBy = "rating"
 	SortByReleaseDate    SortBy = "release-date"
@@ -254,6 +255,8 @@ const (
 // Valid indicates whether the value is a known member of the SortBy enum.
 func (e SortBy) Valid() bool {
 	switch e {
+	case SortByCategoryName:
+		return true
 	case SortByName:
 		return true
 	case SortByRating:
@@ -363,6 +366,7 @@ func (e GetChallengesParamsState) Valid() bool {
 
 // Defines values for GetChallengesParamsSortBy.
 const (
+	GetChallengesParamsSortByCategoryName   GetChallengesParamsSortBy = "category_name"
 	GetChallengesParamsSortByName           GetChallengesParamsSortBy = "name"
 	GetChallengesParamsSortByRating         GetChallengesParamsSortBy = "rating"
 	GetChallengesParamsSortByReleaseDate    GetChallengesParamsSortBy = "release-date"
@@ -374,6 +378,8 @@ const (
 // Valid indicates whether the value is a known member of the GetChallengesParamsSortBy enum.
 func (e GetChallengesParamsSortBy) Valid() bool {
 	switch e {
+	case GetChallengesParamsSortByCategoryName:
+		return true
 	case GetChallengesParamsSortByName:
 		return true
 	case GetChallengesParamsSortByRating:
@@ -946,11 +952,11 @@ type Challenge struct {
 	DockerStatus string   `json:"docker_status,omitempty"`
 
 	// Download Example: true
-	Download         bool   `json:"download,omitempty"`
-	ExperiencePoints int    `json:"experience_points,omitempty"`
-	FileName         string `json:"file_name,omitempty"`
-	FilePassword     any    `json:"file_password,omitempty"`
-	FileSize         string `json:"file_size,omitempty"`
+	Download         bool    `json:"download,omitempty"`
+	ExperiencePoints int     `json:"experience_points,omitempty"`
+	FileName         string  `json:"file_name,omitempty"`
+	FilePassword     *string `json:"file_password,omitempty"`
+	FileSize         string  `json:"file_size,omitempty"`
 
 	// FirstBloodTime Example: 0H 39M 49S
 	FirstBloodTime string `json:"first_blood_time,omitempty"`
@@ -964,6 +970,7 @@ type Challenge struct {
 	// FirstBloodUserId Example: 836
 	FirstBloodUserId int  `json:"first_blood_user_id,omitempty"`
 	HasChangelog     bool `json:"has_changelog,omitempty"`
+	HasWriteup       bool `json:"has_writeup,omitempty"`
 
 	// Id Example: 206
 	Id int `json:"id,omitempty"`
@@ -1035,6 +1042,8 @@ type Challenge_Points struct {
 
 // ChallengeActivity Schema definition for Challenge Activity
 type ChallengeActivity struct {
+	AvatarUrl string `json:"avatar_url,omitempty"`
+
 	// CreatedAt Example: 2020-02-07T20:03:28.000000Z
 	CreatedAt time.Time `json:"created_at,omitempty"`
 
@@ -1118,6 +1127,7 @@ type ChallengeList struct {
 	// Difficulty Example: Very Easy
 	Difficulty      string          `json:"difficulty,omitempty"`
 	DifficultyChart DifficultyChart `json:"difficulty_chart,omitempty"`
+	HasWriteup      bool            `json:"has_writeup,omitempty"`
 
 	// Id Example: 706
 	Id int `json:"id,omitempty"`
@@ -1327,6 +1337,15 @@ type ContainerStartResponse struct {
 
 	// Message Example: Instance Created!
 	Message string `json:"message,omitempty"`
+}
+
+// ContentLifecycleDispatchRequest defines model for ContentLifecycleDispatchRequest.
+type ContentLifecycleDispatchRequest struct {
+	ContentType string `json:"content_type,omitempty"`
+	EventType   string `json:"event_type,omitempty"`
+
+	// Id Identifier of the content associated with the event.
+	Id any `json:"id,omitempty"`
 }
 
 // DesignatedLevel Schema definition for Designated Level
@@ -1659,6 +1678,7 @@ type Machine struct {
 
 // MachineAcitivtyItem defines model for MachineAcitivtyItem.
 type MachineAcitivtyItem struct {
+	AvatarUrl  string `json:"avatar_url,omitempty"`
 	BloodType  string `json:"blood_type,omitempty"`
 	CreatedAt  string `json:"created_at,omitempty"`
 	Date       string `json:"date,omitempty"`
@@ -1838,12 +1858,13 @@ type MachineProfileInfo struct {
 	DifficultyText   string          `json:"difficultyText,omitempty"`
 	ExperiencePoints int             `json:"experience_points,omitempty"`
 	FeedbackForChart DifficultyChart `json:"feedbackForChart,omitempty"`
-	FileName         any             `json:"fileName,omitempty"`
-	FilePassword     any             `json:"filePassword,omitempty"`
-	FileSize         any             `json:"fileSize,omitempty"`
+	FileName         *string         `json:"fileName,omitempty"`
+	FilePassword     *string         `json:"filePassword,omitempty"`
+	FileSize         *string         `json:"fileSize,omitempty"`
 
 	// Free Example: true
-	Free bool `json:"free,omitempty"`
+	Free       bool `json:"free,omitempty"`
+	HasWriteup bool `json:"hasWriteup,omitempty"`
 
 	// HasChangelog Example: false
 	HasChangelog bool `json:"has_changelog,omitempty"`
@@ -1868,8 +1889,8 @@ type MachineProfileInfo struct {
 	Maker Maker `json:"maker,omitempty"`
 
 	// Maker2 Schema definition for Maker
-	Maker2 Maker  `json:"maker2,omitempty"`
-	Mode   string `json:"mode,omitempty"`
+	Maker2 Maker   `json:"maker2,omitempty"`
+	Mode   *string `json:"mode,omitempty"`
 
 	// Name Example: SolarLab
 	Name string `json:"name,omitempty"`
@@ -2776,7 +2797,7 @@ type PublicProfileSourceResponse struct {
 		Github              string  `json:"github,omitempty"`
 		Id                  int     `json:"id,omitempty"`
 		JoinedDate          string  `json:"joined_date,omitempty"`
-		Linkedin            any     `json:"linkedin,omitempty"`
+		Linkedin            *string `json:"linkedin,omitempty"`
 		Name                string  `json:"name,omitempty"`
 		NextRank            string  `json:"next_rank,omitempty"`
 		NextRankPoints      float32 `json:"next_rank_points,omitempty"`
@@ -2798,15 +2819,25 @@ type PublicProfileSourceResponse struct {
 			Name         string `json:"name,omitempty"`
 			Ranking      int    `json:"ranking,omitempty"`
 		} `json:"team,omitempty"`
-		Timezone       string `json:"timezone,omitempty"`
-		Twitter        any    `json:"twitter,omitempty"`
-		University     any    `json:"university,omitempty"`
-		UniversityName any    `json:"university_name,omitempty"`
-		UserBloods     int    `json:"user_bloods,omitempty"`
-		UserFollows    int    `json:"user_follows,omitempty"`
-		UserOwns       int    `json:"user_owns,omitempty"`
-		UserRespects   int    `json:"user_respects,omitempty"`
+		Timezone       string                                          `json:"timezone,omitempty"`
+		Twitter        *string                                         `json:"twitter,omitempty"`
+		University     *PublicProfileSourceResponse_Profile_University `json:"university,omitempty"`
+		UniversityName *string                                         `json:"university_name,omitempty"`
+		UserBloods     int                                             `json:"user_bloods,omitempty"`
+		UserFollows    int                                             `json:"user_follows,omitempty"`
+		UserOwns       int                                             `json:"user_owns,omitempty"`
+		UserRespects   int                                             `json:"user_respects,omitempty"`
 	} `json:"profile,omitempty"`
+}
+
+// PublicProfileSourceResponse_Profile_University defines model for PublicProfileSourceResponse.Profile.University.
+type PublicProfileSourceResponse_Profile_University struct {
+	Country              string         `json:"country,omitempty"`
+	Id                   int            `json:"id,omitempty"`
+	LogoThumbUrl         string         `json:"logo_thumb_url,omitempty"`
+	Name                 string         `json:"name,omitempty"`
+	UsersCount           int            `json:"users_count,omitempty"`
+	AdditionalProperties map[string]any `json:"-"`
 }
 
 // PublicTeamInfoSourceResponse Public team info.
@@ -2816,10 +2847,10 @@ type PublicTeamInfoSourceResponse struct {
 	Captain              PublicTeamInfoSourceResponse_Captain `json:"captain,omitempty"`
 	CountryCode          string                               `json:"country_code,omitempty"`
 	CountryName          string                               `json:"country_name,omitempty"`
-	CoverImageUrl        any                                  `json:"cover_image_url,omitempty"`
+	CoverImageUrl        *string                              `json:"cover_image_url,omitempty"`
 	Description          string                               `json:"description,omitempty"`
 	Discord              string                               `json:"discord,omitempty"`
-	Facebook             any                                  `json:"facebook,omitempty"`
+	Facebook             *string                              `json:"facebook,omitempty"`
 	Id                   int                                  `json:"id,omitempty"`
 	IsRespected          any                                  `json:"is_respected,omitempty"`
 	JoinRequestSent      any                                  `json:"join_request_sent,omitempty"`
@@ -2827,13 +2858,13 @@ type PublicTeamInfoSourceResponse struct {
 	Name                 string                               `json:"name,omitempty"`
 	Points               int                                  `json:"points,omitempty"`
 	Public               bool                                 `json:"public,omitempty"`
-	Twitter              any                                  `json:"twitter,omitempty"`
+	Twitter              *string                              `json:"twitter,omitempty"`
 	AdditionalProperties map[string]any                       `json:"-"`
 }
 
 // PublicTeamInfoSourceResponse_Captain defines model for PublicTeamInfoSourceResponse.Captain.
 type PublicTeamInfoSourceResponse_Captain struct {
-	AvatarThumb          any            `json:"avatar_thumb,omitempty"`
+	AvatarThumb          *string        `json:"avatar_thumb,omitempty"`
 	Id                   int            `json:"id,omitempty"`
 	Name                 string         `json:"name,omitempty"`
 	AdditionalProperties map[string]any `json:"-"`
@@ -3405,6 +3436,7 @@ type SeasonListDataItem struct {
 	State              string    `json:"state,omitempty"`
 	Subtitle           string    `json:"subtitle,omitempty"`
 	Trailer            string    `json:"trailer,omitempty"`
+	UniquePlayers      int       `json:"unique_players,omitempty"`
 	Weeks              int       `json:"weeks,omitempty"`
 }
 
@@ -3663,6 +3695,7 @@ type SherlockItem struct {
 	CategoryId          int         `json:"category_id,omitempty"`
 	CategoryName        string      `json:"category_name,omitempty"`
 	Difficulty          string      `json:"difficulty,omitempty"`
+	HasWriteup          bool        `json:"has_writeup,omitempty"`
 	Id                  int         `json:"id,omitempty"`
 	IsOwned             bool        `json:"is_owned,omitempty"`
 	Labels              LabelItems  `json:"labels,omitempty"`
@@ -3719,15 +3752,16 @@ type SherlockNamedItemData struct {
 	CategoryName string `json:"category_name,omitempty"`
 
 	// Difficulty Example: Insane
-	Difficulty       string `json:"difficulty,omitempty"`
-	ExperiencePoints int    `json:"experience_points,omitempty"`
-	Favorite         bool   `json:"favorite,omitempty"`
-	FilePassword     any    `json:"file_password,omitempty"`
+	Difficulty       string  `json:"difficulty,omitempty"`
+	ExperiencePoints int     `json:"experience_points,omitempty"`
+	Favorite         bool    `json:"favorite,omitempty"`
+	FilePassword     *string `json:"file_password,omitempty"`
+	HasWriteup       bool    `json:"has_writeup,omitempty"`
 
 	// Id Example: 565
-	Id     int    `json:"id,omitempty"`
-	IsTodo bool   `json:"isTodo,omitempty"`
-	Mode   string `json:"mode,omitempty"`
+	Id     int     `json:"id,omitempty"`
+	IsTodo bool    `json:"isTodo,omitempty"`
+	Mode   *string `json:"mode,omitempty"`
 
 	// Name Example: Safecracker
 	Name        string      `json:"name,omitempty"`
@@ -4273,9 +4307,21 @@ type SubscriptionBalanceSourceResponse struct {
 	DefaultCurrency string             `json:"default_currency,omitempty"`
 }
 
+// SubscriptionBillingDetails defines model for SubscriptionBillingDetails.
+type SubscriptionBillingDetails struct {
+	BillingAddress1   string `json:"billing_address1,omitempty"`
+	BillingCity       string `json:"billing_city,omitempty"`
+	BillingCountry    string `json:"billing_country,omitempty"`
+	BillingFirstName  string `json:"billing_first_name,omitempty"`
+	BillingLastName   string `json:"billing_last_name,omitempty"`
+	BillingPostalCode string `json:"billing_postal_code,omitempty"`
+	BillingState      string `json:"billing_state,omitempty"`
+	BillingVatNumber  string `json:"billing_vat_number,omitempty"`
+}
+
 // SubscriptionBillingHistorySourceDataItem An invoice in the subscription billing history.
 type SubscriptionBillingHistorySourceDataItem struct {
-	Amount            any    `json:"amount,omitempty"`
+	Amount            *int64 `json:"amount,omitempty"`
 	Date              string `json:"date,omitempty"`
 	Description       string `json:"description,omitempty"`
 	PdfUrl            string `json:"pdf_url,omitempty"`
@@ -4286,10 +4332,10 @@ type SubscriptionBillingHistorySourceDataItem struct {
 type SubscriptionBillingHistorySourceResponse struct {
 	Data  []SubscriptionBillingHistorySourceDataItem `json:"data,omitempty"`
 	Links struct {
-		First string `json:"first,omitempty"`
-		Last  string `json:"last,omitempty"`
-		Next  any    `json:"next,omitempty"`
-		Prev  any    `json:"prev,omitempty"`
+		First string  `json:"first,omitempty"`
+		Last  string  `json:"last,omitempty"`
+		Next  *string `json:"next,omitempty"`
+		Prev  *string `json:"prev,omitempty"`
 	} `json:"links,omitempty"`
 	Meta struct {
 		CurrentPage int `json:"current_page,omitempty"`
@@ -4306,6 +4352,36 @@ type SubscriptionBillingHistorySourceResponse struct {
 		To      int    `json:"to,omitempty"`
 		Total   int    `json:"total,omitempty"`
 	} `json:"meta,omitempty"`
+}
+
+// SubscriptionBillingInfo defines model for SubscriptionBillingInfo.
+type SubscriptionBillingInfo struct {
+	BillingDetails SubscriptionBillingDetails `json:"billing_details,omitempty"`
+	PaymentMethod  SubscriptionPaymentMethod  `json:"payment_method,omitempty"`
+}
+
+// SubscriptionBillingUpdateRequest defines model for SubscriptionBillingUpdateRequest.
+type SubscriptionBillingUpdateRequest struct {
+	BillingAddress1   string `json:"billing_address1,omitempty"`
+	BillingCity       string `json:"billing_city,omitempty"`
+	BillingCountry    string `json:"billing_country,omitempty"`
+	BillingFirstName  string `json:"billing_first_name,omitempty"`
+	BillingLastName   string `json:"billing_last_name,omitempty"`
+	BillingPostalCode string `json:"billing_postal_code,omitempty"`
+	BillingState      string `json:"billing_state,omitempty"`
+	BillingToken      string `json:"billing_token,omitempty"`
+	BillingVatNumber  string `json:"billing_vat_number,omitempty"`
+	IdempotencyKey    string `json:"idempotency_key,omitempty"`
+	PaymentMethod     string `json:"payment_method,omitempty"`
+
+	// ThreeDSecureActionResultTokenId 3-D Secure token for the subscription payment.
+	ThreeDSecureActionResultTokenId SourceSubscriptionThreeDSecureToken `json:"three_d_secure_action_result_token_id,omitempty"`
+	ThreeDSecureActionTokenId       string                              `json:"three_d_secure_action_token_id,omitempty"`
+}
+
+// SubscriptionBillingUpdateResult defines model for SubscriptionBillingUpdateResult.
+type SubscriptionBillingUpdateResult struct {
+	PaymentMethod SubscriptionPaymentMethod `json:"payment_method,omitempty"`
 }
 
 // SubscriptionCancellationReasonsSourceCategoriesItem A cancellation reason category and its options.
@@ -4328,22 +4404,22 @@ type SubscriptionCancellationReasonsSourceResponse struct {
 // SubscriptionManagementSourceResponse Subscription management.
 type SubscriptionManagementSourceResponse struct {
 	Membership struct {
-		AllowedActions []string `json:"allowedActions,omitempty"`
-		AnnualUpgrade  any      `json:"annualUpgrade,omitempty"`
-		CreatedAt      any      `json:"createdAt,omitempty"`
+		AllowedActions []string        `json:"allowedActions,omitempty"`
+		AnnualUpgrade  *map[string]any `json:"annualUpgrade,omitempty"`
+		CreatedAt      any             `json:"createdAt,omitempty"`
 		CurrentPlan    struct {
-			Name        string `json:"name,omitempty"`
-			Pricing     any    `json:"pricing,omitempty"`
-			RecurlyPlan any    `json:"recurlyPlan,omitempty"`
-			Type        string `json:"type,omitempty"`
+			Name        string  `json:"name,omitempty"`
+			Pricing     any     `json:"pricing,omitempty"`
+			RecurlyPlan *string `json:"recurlyPlan,omitempty"`
+			Type        string  `json:"type,omitempty"`
 		} `json:"currentPlan,omitempty"`
-		EndsAt   any `json:"endsAt,omitempty"`
-		Id       any `json:"id,omitempty"`
-		Interval any `json:"interval,omitempty"`
-		PausedAt any `json:"pausedAt,omitempty"`
-		RenewsAt any `json:"renewsAt,omitempty"`
-		ResumeAt any `json:"resumeAt,omitempty"`
-		State    any `json:"state,omitempty"`
+		EndsAt   any     `json:"endsAt,omitempty"`
+		Id       any     `json:"id,omitempty"`
+		Interval any     `json:"interval,omitempty"`
+		PausedAt any     `json:"pausedAt,omitempty"`
+		RenewsAt any     `json:"renewsAt,omitempty"`
+		ResumeAt any     `json:"resumeAt,omitempty"`
+		State    *string `json:"state,omitempty"`
 		Upgrades []struct {
 			Entitlements struct {
 				Content struct {
@@ -4360,36 +4436,89 @@ type SubscriptionManagementSourceResponse struct {
 						Name      string `json:"name,omitempty"`
 					} `json:"pro_labs,omitempty"`
 				} `json:"content,omitempty"`
+				Summary string `json:"summary,omitempty"`
 			} `json:"entitlements,omitempty"`
 			Name    string `json:"name,omitempty"`
 			Pricing struct {
-				Currency  string `json:"currency,omitempty"`
-				PerPeriod int    `json:"per_period,omitempty"`
-				Setup     int    `json:"setup,omitempty"`
+				Currency    string  `json:"currency,omitempty"`
+				PerPeriod   int     `json:"per_period,omitempty"`
+				Setup       int     `json:"setup,omitempty"`
+				TaxIncluded bool    `json:"tax_included,omitempty"`
+				TaxRate     float32 `json:"tax_rate,omitempty"`
 			} `json:"pricing,omitempty"`
 			RecurlyPlan string `json:"recurlyPlan,omitempty"`
 			Type        string `json:"type,omitempty"`
 		} `json:"upgrades,omitempty"`
 	} `json:"membership,omitempty"`
 	Prolabs struct {
-		AllowedActions []string `json:"allowedActions,omitempty"`
-		AnnualUpgrade  any      `json:"annualUpgrade,omitempty"`
-		CreatedAt      any      `json:"createdAt,omitempty"`
+		AllowedActions []string        `json:"allowedActions,omitempty"`
+		AnnualUpgrade  *map[string]any `json:"annualUpgrade,omitempty"`
+		CreatedAt      any             `json:"createdAt,omitempty"`
 		CurrentPlan    struct {
-			Name        string `json:"name,omitempty"`
-			Pricing     any    `json:"pricing,omitempty"`
-			RecurlyPlan any    `json:"recurlyPlan,omitempty"`
-			Type        string `json:"type,omitempty"`
+			Name        string  `json:"name,omitempty"`
+			Pricing     any     `json:"pricing,omitempty"`
+			RecurlyPlan *string `json:"recurlyPlan,omitempty"`
+			Type        string  `json:"type,omitempty"`
 		} `json:"currentPlan,omitempty"`
-		EndsAt   any   `json:"endsAt,omitempty"`
-		Id       any   `json:"id,omitempty"`
-		Interval any   `json:"interval,omitempty"`
-		PausedAt any   `json:"pausedAt,omitempty"`
-		RenewsAt any   `json:"renewsAt,omitempty"`
-		ResumeAt any   `json:"resumeAt,omitempty"`
-		State    any   `json:"state,omitempty"`
-		Upgrades []any `json:"upgrades,omitempty"`
+		EndsAt   any     `json:"endsAt,omitempty"`
+		Id       any     `json:"id,omitempty"`
+		Interval any     `json:"interval,omitempty"`
+		PausedAt any     `json:"pausedAt,omitempty"`
+		RenewsAt any     `json:"renewsAt,omitempty"`
+		ResumeAt any     `json:"resumeAt,omitempty"`
+		State    *string `json:"state,omitempty"`
+		Upgrades []any   `json:"upgrades,omitempty"`
 	} `json:"prolabs,omitempty"`
+}
+
+// SubscriptionPaymentError defines model for SubscriptionPaymentError.
+type SubscriptionPaymentError struct {
+	ErrorCode string `json:"error_code,omitempty"`
+	Message   string `json:"message,omitempty"`
+
+	// Token Token for an additional payment verification step.
+	Token string `json:"token,omitempty"`
+}
+
+// SubscriptionPaymentFields defines model for SubscriptionPaymentFields.
+type SubscriptionPaymentFields struct {
+	BillingToken   string `json:"billing_token,omitempty"`
+	IdempotencyKey string `json:"idempotency_key,omitempty"`
+	PaymentMethod  string `json:"payment_method,omitempty"`
+
+	// ThreeDSecureActionResultTokenId 3-D Secure token for the subscription payment.
+	ThreeDSecureActionResultTokenId SourceSubscriptionThreeDSecureToken `json:"three_d_secure_action_result_token_id,omitempty"`
+}
+
+// SubscriptionPaymentMethod defines model for SubscriptionPaymentMethod.
+type SubscriptionPaymentMethod struct {
+	CardType string `json:"card_type,omitempty"`
+	ExpMonth any    `json:"exp_month,omitempty"`
+	ExpYear  any    `json:"exp_year,omitempty"`
+	LastFour string `json:"last_four,omitempty"`
+	Type     string `json:"type,omitempty"`
+}
+
+// SubscriptionPurchaseRequest defines model for SubscriptionPurchaseRequest.
+type SubscriptionPurchaseRequest struct {
+	BillingAddress1   string `json:"billing_address1,omitempty"`
+	BillingCity       string `json:"billing_city,omitempty"`
+	BillingCountry    string `json:"billing_country,omitempty"`
+	BillingFirstName  string `json:"billing_first_name,omitempty"`
+	BillingLastName   string `json:"billing_last_name,omitempty"`
+	BillingPostalCode string `json:"billing_postal_code,omitempty"`
+	BillingState      string `json:"billing_state,omitempty"`
+	BillingToken      string `json:"billing_token,omitempty"`
+	BillingVatNumber  string `json:"billing_vat_number,omitempty"`
+	CouponCode        string `json:"coupon_code,omitempty"`
+	Currency          string `json:"currency,omitempty"`
+	GiftCardCode      string `json:"gift_card_code,omitempty"`
+	IdempotencyKey    string `json:"idempotency_key,omitempty"`
+	PaymentMethod     string `json:"payment_method,omitempty"`
+	PlanCode          string `json:"plan_code,omitempty"`
+
+	// ThreeDSecureActionResultTokenId 3-D Secure token for the subscription payment.
+	ThreeDSecureActionResultTokenId SourceSubscriptionThreeDSecureToken `json:"three_d_secure_action_result_token_id,omitempty"`
 }
 
 // SubscriptionRecentlyUpdatedSourceResponse Subscription recently updated.
@@ -4815,6 +4944,19 @@ type User_Ranking struct {
 	union json.RawMessage
 }
 
+// UserAchievementChallenge defines model for UserAchievementChallenge.
+type UserAchievementChallenge struct {
+	AvatarUrl string `json:"avatar_url,omitempty"`
+}
+
+// UserAchievementData defines model for UserAchievementData.
+type UserAchievementData struct {
+	Challenge UserAchievementChallenge       `json:"challenge,omitempty"`
+	Machine   UserAchievementMachineTypeUser `json:"machine,omitempty"`
+	Own       UserAchievementTarTypeUserOwn  `json:"own,omitempty"`
+	User      UserBasicInfo                  `json:"user,omitempty"`
+}
+
 // UserAchievementMachineTypeUser defines model for UserAchievementMachineTypeUser.
 type UserAchievementMachineTypeUser struct {
 	Avatar        string `json:"avatar,omitempty"`
@@ -4827,9 +4969,11 @@ type UserAchievementMachineTypeUser struct {
 
 // UserAchievementTarTypeUserIdTarIdResponse Schema definition for User Achievement Target Type User Id Target
 type UserAchievementTarTypeUserIdTarIdResponse struct {
-	Machine UserAchievementMachineTypeUser `json:"machine,omitempty"`
-	Own     UserAchievementTarTypeUserOwn  `json:"own,omitempty"`
-	User    UserBasicInfo                  `json:"user,omitempty"`
+	Challenge UserAchievementChallenge       `json:"challenge,omitempty"`
+	Data      UserAchievementData            `json:"data,omitempty"`
+	Machine   UserAchievementMachineTypeUser `json:"machine,omitempty"`
+	Own       UserAchievementTarTypeUserOwn  `json:"own,omitempty"`
+	User      UserBasicInfo                  `json:"user,omitempty"`
 }
 
 // UserAchievementTarTypeUserOwn defines model for UserAchievementTarTypeUserOwn.
@@ -4840,6 +4984,7 @@ type UserAchievementTarTypeUserOwn struct {
 	// DateIso8601 Example: 2024-07-14T06:51:22+00:00
 	DateIso8601      time.Time `json:"date_iso8601,omitempty"`
 	ExperiencePoints int       `json:"experience_points,omitempty"`
+	IsBlood          bool      `json:"is_blood,omitempty"`
 	Points           int       `json:"points,omitempty"`
 	Rank             int       `json:"rank,omitempty"`
 }
@@ -4939,7 +5084,14 @@ type UserChallengeSubmissionsSourceResponse struct {
 }
 
 // UserChallengeSubmissionsSourceSubmissionChallengesItem A submitted challenge.
-type UserChallengeSubmissionsSourceSubmissionChallengesItem = any
+type UserChallengeSubmissionsSourceSubmissionChallengesItem struct {
+	AvatarUrl  string `json:"avatar_url,omitempty"`
+	Category   string `json:"category,omitempty"`
+	Difficulty any    `json:"difficulty,omitempty"`
+	Name       any    `json:"name,omitempty"`
+	Status     any    `json:"status,omitempty"`
+	Type       any    `json:"type,omitempty"`
+}
 
 // UserEntry defines model for UserEntry.
 type UserEntry struct {
@@ -4972,7 +5124,8 @@ type UserInfo struct {
 	Avatar string `json:"avatar,omitempty"`
 
 	// BetaTester Example: 0
-	BetaTester int `json:"beta_tester,omitempty"`
+	BetaTester         int    `json:"beta_tester,omitempty"`
+	BillingCountryCode string `json:"billing_country_code,omitempty"`
 
 	// CanAccessDedilab Example: false
 	CanAccessDedilab bool `json:"canAccessDedilab,omitempty"`
@@ -5465,6 +5618,9 @@ type UserReviewProduct = string
 // VpnId defines model for VpnId.
 type VpnId = int
 
+// ActiveSeasonMachineNotFound Schema definition for Message
+type ActiveSeasonMachineNotFound = Message
+
 // ChallengeCategoriesListResponse Schema definition for Categories List Response
 type ChallengeCategoriesListResponse = CategoriesListResponse
 
@@ -5473,6 +5629,9 @@ type ChallengeChangelogChallengeIdResponse = ChallengeChangelogIdResponse
 
 // ChallengeInfoChallengeResponse Schema definition for Challenge Id Response
 type ChallengeInfoChallengeResponse = ChallengeResponse
+
+// ChallengeSuggestionsForbidden defines model for ChallengeSuggestionsForbidden.
+type ChallengeSuggestionsForbidden = Generic400Message
 
 // ChallengeWriteupOfficialResponse Schema definition for a URL Response
 type ChallengeWriteupOfficialResponse = Url
@@ -5485,6 +5644,9 @@ type ConnectionsServersSwitchVpnIdResponse = ConnectionServerSwitchResponse
 
 // ContainerStopResponse Schema definition for Message
 type ContainerStopResponse = Messagesuccess
+
+// ContentForbidden Schema definition for Message
+type ContentForbidden = Message
 
 // DownloadLinkResponse Schema definition for Sherlock Download Link
 type DownloadLinkResponse = DownloadLink
@@ -5564,6 +5726,9 @@ type ProlabmachinesResponse = ProlabIdMachineResponse
 // ProlaboverviewResponse Schema definition for Prolab Id Overview Response
 type ProlaboverviewResponse = ProlabIdOverviewResponse
 
+// PublicProfileNotFound Schema definition for Message
+type PublicProfileNotFound = Message
+
 // PublicTeamActivitySourceResponse Schema definition for Team Activity Id Response
 type PublicTeamActivitySourceResponse = TeamActivityIdResponse
 
@@ -5633,6 +5798,15 @@ type SherlocksSherlockIdWriteupOfficialResponse = Url
 
 // SherlocksSherlockIdWriteupResponse Schema definition for Sherlock Writeup
 type SherlocksSherlockIdWriteupResponse = SherlockWriteup
+
+// SubscriptionBillingInfoResponse defines model for SubscriptionBillingInfoResponse.
+type SubscriptionBillingInfoResponse = SubscriptionBillingInfo
+
+// SubscriptionBillingUpdateResultResponse defines model for SubscriptionBillingUpdateResultResponse.
+type SubscriptionBillingUpdateResultResponse = SubscriptionBillingUpdateResult
+
+// SubscriptionPaymentErrorResponse defines model for SubscriptionPaymentErrorResponse.
+type SubscriptionPaymentErrorResponse = SubscriptionPaymentError
 
 // TeamActivityTeamIdResponse Schema definition for Team Activity Id Response
 type TeamActivityTeamIdResponse = TeamActivityIdResponse
@@ -6014,6 +6188,9 @@ type PostContainerStopJSONRequestBody PostContainerStopJSONBody
 // PostContainerStopFormdataRequestBody defines body for PostContainerStop for application/x-www-form-urlencoded ContentType.
 type PostContainerStopFormdataRequestBody PostContainerStopFormdataBody
 
+// PostContentLifecycleDispatchJSONRequestBody defines body for PostContentLifecycleDispatch for application/json ContentType.
+type PostContentLifecycleDispatchJSONRequestBody = ContentLifecycleDispatchRequest
+
 // PostFortressFlagJSONRequestBody defines body for PostFortressFlag for application/json ContentType.
 type PostFortressFlagJSONRequestBody PostFortressFlagJSONBody
 
@@ -6116,6 +6293,12 @@ type PostSourceUserSettingToggleJSONRequestBody = SourceUserSettingToggleRequest
 // PostSourcePlatformReviewPublishJSONRequestBody defines body for PostSourcePlatformReviewPublish for application/json ContentType.
 type PostSourcePlatformReviewPublishJSONRequestBody = SourcePlatformReviewPublishRequest
 
+// PutSubscriptionBillingInfoJSONRequestBody defines body for PutSubscriptionBillingInfo for application/json ContentType.
+type PutSubscriptionBillingInfoJSONRequestBody = SubscriptionBillingUpdateRequest
+
+// PostSubscriptionPurchaseJSONRequestBody defines body for PostSubscriptionPurchase for application/json ContentType.
+type PostSubscriptionPurchaseJSONRequestBody = SubscriptionPurchaseRequest
+
 // PostSourceSubscriptionUpgradeToPlanJSONRequestBody defines body for PostSourceSubscriptionUpgradeToPlan for application/json ContentType.
 type PostSourceSubscriptionUpgradeToPlanJSONRequestBody = SourceSubscriptionUpgradeRequest
 
@@ -6154,6 +6337,124 @@ type PostVMTerminateJSONRequestBody = SpawnExtendRequest
 
 // PostVMTerminateFormdataRequestBody defines body for PostVMTerminate for application/x-www-form-urlencoded ContentType.
 type PostVMTerminateFormdataRequestBody = SpawnExtendRequest
+
+// Getter for additional properties for PublicProfileSourceResponse_Profile_University. Returns the specified
+// element and whether it was found
+func (a PublicProfileSourceResponse_Profile_University) Get(fieldName string) (value any, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for PublicProfileSourceResponse_Profile_University
+func (a *PublicProfileSourceResponse_Profile_University) Set(fieldName string, value any) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]any)
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for PublicProfileSourceResponse_Profile_University to handle AdditionalProperties
+func (a *PublicProfileSourceResponse_Profile_University) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := runtime.JSONUnmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["country"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.Country)
+		if err != nil {
+			return fmt.Errorf("error reading 'country': %w", err)
+		}
+		delete(object, "country")
+	}
+
+	if raw, found := object["id"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.Id)
+		if err != nil {
+			return fmt.Errorf("error reading 'id': %w", err)
+		}
+		delete(object, "id")
+	}
+
+	if raw, found := object["logo_thumb_url"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.LogoThumbUrl)
+		if err != nil {
+			return fmt.Errorf("error reading 'logo_thumb_url': %w", err)
+		}
+		delete(object, "logo_thumb_url")
+	}
+
+	if raw, found := object["name"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.Name)
+		if err != nil {
+			return fmt.Errorf("error reading 'name': %w", err)
+		}
+		delete(object, "name")
+	}
+
+	if raw, found := object["users_count"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.UsersCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'users_count': %w", err)
+		}
+		delete(object, "users_count")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]any)
+		for fieldName, fieldBuf := range object {
+			var fieldVal any
+			err := runtime.JSONUnmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for PublicProfileSourceResponse_Profile_University to handle AdditionalProperties
+func (a PublicProfileSourceResponse_Profile_University) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["country"], err = runtime.JSONMarshal(a.Country)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'country': %w", err)
+	}
+
+	object["id"], err = runtime.JSONMarshal(a.Id)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["logo_thumb_url"], err = runtime.JSONMarshal(a.LogoThumbUrl)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'logo_thumb_url': %w", err)
+	}
+
+	object["name"], err = runtime.JSONMarshal(a.Name)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'name': %w", err)
+	}
+
+	object["users_count"], err = runtime.JSONMarshal(a.UsersCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'users_count': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = runtime.JSONMarshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return runtime.JSONMarshal(object)
+}
 
 // Getter for additional properties for PublicTeamInfoSourceResponse. Returns the specified
 // element and whether it was found
@@ -6360,9 +6661,11 @@ func (a PublicTeamInfoSourceResponse) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'country_name': %w", err)
 	}
 
-	object["cover_image_url"], err = runtime.JSONMarshal(a.CoverImageUrl)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'cover_image_url': %w", err)
+	if a.CoverImageUrl != nil {
+		object["cover_image_url"], err = runtime.JSONMarshal(a.CoverImageUrl)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'cover_image_url': %w", err)
+		}
 	}
 
 	object["description"], err = runtime.JSONMarshal(a.Description)
@@ -6375,9 +6678,11 @@ func (a PublicTeamInfoSourceResponse) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'discord': %w", err)
 	}
 
-	object["facebook"], err = runtime.JSONMarshal(a.Facebook)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'facebook': %w", err)
+	if a.Facebook != nil {
+		object["facebook"], err = runtime.JSONMarshal(a.Facebook)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'facebook': %w", err)
+		}
 	}
 
 	object["id"], err = runtime.JSONMarshal(a.Id)
@@ -6415,9 +6720,11 @@ func (a PublicTeamInfoSourceResponse) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'public': %w", err)
 	}
 
-	object["twitter"], err = runtime.JSONMarshal(a.Twitter)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'twitter': %w", err)
+	if a.Twitter != nil {
+		object["twitter"], err = runtime.JSONMarshal(a.Twitter)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'twitter': %w", err)
+		}
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -6497,9 +6804,11 @@ func (a PublicTeamInfoSourceResponse_Captain) MarshalJSON() ([]byte, error) {
 	var err error
 	object := make(map[string]json.RawMessage)
 
-	object["avatar_thumb"], err = runtime.JSONMarshal(a.AvatarThumb)
-	if err != nil {
-		return nil, fmt.Errorf("error marshaling 'avatar_thumb': %w", err)
+	if a.AvatarThumb != nil {
+		object["avatar_thumb"], err = runtime.JSONMarshal(a.AvatarThumb)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'avatar_thumb': %w", err)
+		}
 	}
 
 	object["id"], err = runtime.JSONMarshal(a.Id)
@@ -8927,6 +9236,24 @@ type ClientInterface interface {
 	// Corresponds with POST /container/stop (the `PostContainerStop` operationId).
 	PostContainerStopWithFormdataBody(ctx context.Context, body PostContainerStopFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PostContentLifecycleDispatchWithBody Record a content lifecycle event
+	//
+	// Reports a content interaction such as viewing a page or requesting a spawn.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /content-lifecycle/dispatch (the `PostContentLifecycleDispatch` operationId).
+	PostContentLifecycleDispatchWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostContentLifecycleDispatch Record a content lifecycle event
+	//
+	// Reports a content interaction such as viewing a page or requesting a spawn.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /content-lifecycle/dispatch (the `PostContentLifecycleDispatch` operationId).
+	PostContentLifecycleDispatch(ctx context.Context, body PostContentLifecycleDispatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetFortress Get fortress profile
 	//
 	// Retrieves information related to /fortress/{fortress id}.
@@ -10338,6 +10665,31 @@ type ClientInterface interface {
 	// Corresponds with GET /user/subscriptions/billing-history (the `GetSubscriptionBillingHistory` operationId).
 	GetSubscriptionBillingHistory(ctx context.Context, params *GetSubscriptionBillingHistoryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetSubscriptionBillingInfo Get subscription billing information
+	//
+	// Returns the account's billing details and payment method.
+	//
+	// Corresponds with GET /user/subscriptions/billing-info (the `GetSubscriptionBillingInfo` operationId).
+	GetSubscriptionBillingInfo(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutSubscriptionBillingInfoWithBody Update subscription billing information
+	//
+	// Updates billing details and returns the payment method.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /user/subscriptions/billing-info (the `PutSubscriptionBillingInfo` operationId).
+	PutSubscriptionBillingInfoWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PutSubscriptionBillingInfo Update subscription billing information
+	//
+	// Updates billing details and returns the payment method.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /user/subscriptions/billing-info (the `PutSubscriptionBillingInfo` operationId).
+	PutSubscriptionBillingInfo(ctx context.Context, body PutSubscriptionBillingInfoJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetSubscriptionCancellationReasons List subscription cancellation reasons
 	//
 	// List subscription cancellation reasons.
@@ -10358,6 +10710,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /user/subscriptions/management (the `GetSubscriptionManagement` operationId).
 	GetSubscriptionManagement(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostSubscriptionPurchaseWithBody Purchase a subscription
+	//
+	// Submits a subscription purchase for the selected plan and currency.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /user/subscriptions/purchase (the `PostSubscriptionPurchase` operationId).
+	PostSubscriptionPurchaseWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostSubscriptionPurchase Purchase a subscription
+	//
+	// Submits a subscription purchase for the selected plan and currency.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /user/subscriptions/purchase (the `PostSubscriptionPurchase` operationId).
+	PostSubscriptionPurchase(ctx context.Context, body PostSubscriptionPurchaseJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetSubscriptionRecentlyUpdated Check recent subscription-status updates
 	//
@@ -11258,6 +11628,44 @@ func (c *Client) PostContainerStop(ctx context.Context, body PostContainerStopJS
 // Corresponds with POST /container/stop (the `PostContainerStop` operationId).
 func (c *Client) PostContainerStopWithFormdataBody(ctx context.Context, body PostContainerStopFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPostContainerStopRequestWithFormdataBody(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostContentLifecycleDispatchWithBody Record a content lifecycle event
+//
+// Reports a content interaction such as viewing a page or requesting a spawn.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /content-lifecycle/dispatch (the `PostContentLifecycleDispatch` operationId).
+func (c *Client) PostContentLifecycleDispatchWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostContentLifecycleDispatchRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostContentLifecycleDispatch Record a content lifecycle event
+//
+// Reports a content interaction such as viewing a page or requesting a spawn.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /content-lifecycle/dispatch (the `PostContentLifecycleDispatch` operationId).
+func (c *Client) PostContentLifecycleDispatch(ctx context.Context, body PostContentLifecycleDispatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostContentLifecycleDispatchRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -14589,6 +14997,61 @@ func (c *Client) GetSubscriptionBillingHistory(ctx context.Context, params *GetS
 	return c.Client.Do(req)
 }
 
+// GetSubscriptionBillingInfo Get subscription billing information
+//
+// Returns the account's billing details and payment method.
+//
+// Corresponds with GET /user/subscriptions/billing-info (the `GetSubscriptionBillingInfo` operationId).
+func (c *Client) GetSubscriptionBillingInfo(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSubscriptionBillingInfoRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutSubscriptionBillingInfoWithBody Update subscription billing information
+//
+// Updates billing details and returns the payment method.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /user/subscriptions/billing-info (the `PutSubscriptionBillingInfo` operationId).
+func (c *Client) PutSubscriptionBillingInfoWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutSubscriptionBillingInfoRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PutSubscriptionBillingInfo Update subscription billing information
+//
+// Updates billing details and returns the payment method.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /user/subscriptions/billing-info (the `PutSubscriptionBillingInfo` operationId).
+func (c *Client) PutSubscriptionBillingInfo(ctx context.Context, body PutSubscriptionBillingInfoJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutSubscriptionBillingInfoRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetSubscriptionCancellationReasons List subscription cancellation reasons
 //
 // List subscription cancellation reasons.
@@ -14630,6 +15093,44 @@ func (c *Client) GetSubscriptionRecurlyLink(ctx context.Context, reqEditors ...R
 // Corresponds with GET /user/subscriptions/management (the `GetSubscriptionManagement` operationId).
 func (c *Client) GetSubscriptionManagement(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetSubscriptionManagementRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostSubscriptionPurchaseWithBody Purchase a subscription
+//
+// Submits a subscription purchase for the selected plan and currency.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /user/subscriptions/purchase (the `PostSubscriptionPurchase` operationId).
+func (c *Client) PostSubscriptionPurchaseWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostSubscriptionPurchaseRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostSubscriptionPurchase Purchase a subscription
+//
+// Submits a subscription purchase for the selected plan and currency.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /user/subscriptions/purchase (the `PostSubscriptionPurchase` operationId).
+func (c *Client) PostSubscriptionPurchase(ctx context.Context, body PostSubscriptionPurchaseJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostSubscriptionPurchaseRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -16325,6 +16826,46 @@ func NewPostContainerStopRequestWithBody(server string, contentType string, body
 	}
 
 	operationPath := "/container/stop"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPostContentLifecycleDispatchRequest calls the generic PostContentLifecycleDispatch builder with application/json body
+func NewPostContentLifecycleDispatchRequest(server string, body PostContentLifecycleDispatchJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostContentLifecycleDispatchRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostContentLifecycleDispatchRequestWithBody constructs an http.Request for the PostContentLifecycleDispatch method, with any body, and a specified content type
+func NewPostContentLifecycleDispatchRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/content-lifecycle/dispatch"
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -22309,6 +22850,73 @@ func NewGetSubscriptionBillingHistoryRequest(server string, params *GetSubscript
 	return req, nil
 }
 
+// NewGetSubscriptionBillingInfoRequest constructs an http.Request for the GetSubscriptionBillingInfo method
+func NewGetSubscriptionBillingInfoRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/user/subscriptions/billing-info"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPutSubscriptionBillingInfoRequest calls the generic PutSubscriptionBillingInfo builder with application/json body
+func NewPutSubscriptionBillingInfoRequest(server string, body PutSubscriptionBillingInfoJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPutSubscriptionBillingInfoRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPutSubscriptionBillingInfoRequestWithBody constructs an http.Request for the PutSubscriptionBillingInfo method, with any body, and a specified content type
+func NewPutSubscriptionBillingInfoRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/user/subscriptions/billing-info"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewGetSubscriptionCancellationReasonsRequest constructs an http.Request for the GetSubscriptionCancellationReasons method
 func NewGetSubscriptionCancellationReasonsRequest(server string) (*http.Request, error) {
 	var err error
@@ -22386,6 +22994,46 @@ func NewGetSubscriptionManagementRequest(server string) (*http.Request, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewPostSubscriptionPurchaseRequest calls the generic PostSubscriptionPurchase builder with application/json body
+func NewPostSubscriptionPurchaseRequest(server string, body PostSubscriptionPurchaseJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostSubscriptionPurchaseRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostSubscriptionPurchaseRequestWithBody constructs an http.Request for the PostSubscriptionPurchase method, with any body, and a specified content type
+func NewPostSubscriptionPurchaseRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/user/subscriptions/purchase"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -23606,6 +24254,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /container/stop (the `PostContainerStop` operationId).
 	PostContainerStopWithFormdataBodyWithResponse(ctx context.Context, body PostContainerStopFormdataRequestBody, reqEditors ...RequestEditorFn) (*PostContainerStopResponse, error)
+
+	// PostContentLifecycleDispatchWithBodyWithResponse Record a content lifecycle event
+	//
+	// Reports a content interaction such as viewing a page or requesting a spawn.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /content-lifecycle/dispatch (the `PostContentLifecycleDispatch` operationId).
+	PostContentLifecycleDispatchWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostContentLifecycleDispatchResponse, error)
+
+	// PostContentLifecycleDispatchWithResponse Record a content lifecycle event
+	//
+	// Reports a content interaction such as viewing a page or requesting a spawn.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /content-lifecycle/dispatch (the `PostContentLifecycleDispatch` operationId).
+	PostContentLifecycleDispatchWithResponse(ctx context.Context, body PostContentLifecycleDispatchJSONRequestBody, reqEditors ...RequestEditorFn) (*PostContentLifecycleDispatchResponse, error)
 
 	// GetFortressWithResponse Get fortress profile
 	//
@@ -25280,6 +25946,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /user/subscriptions/billing-history (the `GetSubscriptionBillingHistory` operationId).
 	GetSubscriptionBillingHistoryWithResponse(ctx context.Context, params *GetSubscriptionBillingHistoryParams, reqEditors ...RequestEditorFn) (*GetSubscriptionBillingHistoryResponse, error)
 
+	// GetSubscriptionBillingInfoWithResponse Get subscription billing information
+	//
+	// Returns the account's billing details and payment method.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /user/subscriptions/billing-info (the `GetSubscriptionBillingInfo` operationId).
+	GetSubscriptionBillingInfoWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSubscriptionBillingInfoResponse, error)
+
+	// PutSubscriptionBillingInfoWithBodyWithResponse Update subscription billing information
+	//
+	// Updates billing details and returns the payment method.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /user/subscriptions/billing-info (the `PutSubscriptionBillingInfo` operationId).
+	PutSubscriptionBillingInfoWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutSubscriptionBillingInfoResponse, error)
+
+	// PutSubscriptionBillingInfoWithResponse Update subscription billing information
+	//
+	// Updates billing details and returns the payment method.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /user/subscriptions/billing-info (the `PutSubscriptionBillingInfo` operationId).
+	PutSubscriptionBillingInfoWithResponse(ctx context.Context, body PutSubscriptionBillingInfoJSONRequestBody, reqEditors ...RequestEditorFn) (*PutSubscriptionBillingInfoResponse, error)
+
 	// GetSubscriptionCancellationReasonsWithResponse List subscription cancellation reasons
 	//
 	// List subscription cancellation reasons.
@@ -25306,6 +25999,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /user/subscriptions/management (the `GetSubscriptionManagement` operationId).
 	GetSubscriptionManagementWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSubscriptionManagementResponse, error)
+
+	// PostSubscriptionPurchaseWithBodyWithResponse Purchase a subscription
+	//
+	// Submits a subscription purchase for the selected plan and currency.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /user/subscriptions/purchase (the `PostSubscriptionPurchase` operationId).
+	PostSubscriptionPurchaseWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostSubscriptionPurchaseResponse, error)
+
+	// PostSubscriptionPurchaseWithResponse Purchase a subscription
+	//
+	// Submits a subscription purchase for the selected plan and currency.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /user/subscriptions/purchase (the `PostSubscriptionPurchase` operationId).
+	PostSubscriptionPurchaseWithResponse(ctx context.Context, body PostSubscriptionPurchaseJSONRequestBody, reqEditors ...RequestEditorFn) (*PostSubscriptionPurchaseResponse, error)
 
 	// GetSubscriptionRecentlyUpdatedWithResponse Check recent subscription-status updates
 	//
@@ -26298,6 +27009,8 @@ type GetChallengeSuggestedResponse struct {
 	JSON200 *ChallengeSuggestedResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *GenericError
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ChallengeSuggestionsForbidden
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetChallengeSuggestedResponse200Headers
 }
@@ -26310,6 +27023,11 @@ func (r GetChallengeSuggestedResponse) GetJSON200() *ChallengeSuggestedResponse 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
 func (r GetChallengeSuggestedResponse) GetJSON400() *GenericError {
 	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetChallengeSuggestedResponse) GetJSON403() *ChallengeSuggestionsForbidden {
+	return r.JSON403
 }
 
 // GetBody returns the raw response body bytes
@@ -26354,6 +27072,8 @@ type GetChallengeWriteupResponse struct {
 	JSON200 *ChallengeWriteupResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *GenericError
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ContentForbidden
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetChallengeWriteupResponse200Headers
 }
@@ -26366,6 +27086,11 @@ func (r GetChallengeWriteupResponse) GetJSON200() *ChallengeWriteupResponse {
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
 func (r GetChallengeWriteupResponse) GetJSON400() *GenericError {
 	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetChallengeWriteupResponse) GetJSON403() *ContentForbidden {
+	return r.JSON403
 }
 
 // GetBody returns the raw response body bytes
@@ -26410,6 +27135,8 @@ type GetChallengeWriteupOfficialResponse struct {
 	JSON200 *ChallengeWriteupOfficialResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *GenericError
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ContentForbidden
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetChallengeWriteupOfficialResponse200Headers
 }
@@ -26422,6 +27149,11 @@ func (r GetChallengeWriteupOfficialResponse) GetJSON200() *ChallengeWriteupOffic
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
 func (r GetChallengeWriteupOfficialResponse) GetJSON400() *GenericError {
 	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetChallengeWriteupOfficialResponse) GetJSON403() *ContentForbidden {
+	return r.JSON403
 }
 
 // GetBody returns the raw response body bytes
@@ -26556,6 +27288,8 @@ type GetChallengeDownloadResponse struct {
 	JSON200 *DownloadLinkResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *GenericError
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ContentForbidden
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetChallengeDownloadResponse200Headers
 }
@@ -26568,6 +27302,11 @@ func (r GetChallengeDownloadResponse) GetJSON200() *DownloadLinkResponse {
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
 func (r GetChallengeDownloadResponse) GetJSON400() *GenericError {
 	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetChallengeDownloadResponse) GetJSON403() *ContentForbidden {
+	return r.JSON403
 }
 
 // GetBody returns the raw response body bytes
@@ -26955,6 +27694,40 @@ func (r PostContainerStopResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PostContainerStopResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostContentLifecycleDispatchResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+}
+
+// GetBody returns the raw response body bytes
+func (r PostContentLifecycleDispatchResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostContentLifecycleDispatchResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostContentLifecycleDispatchResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostContentLifecycleDispatchResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -27838,6 +28611,8 @@ type GetMachineWalkthroughRandomResponse struct {
 	JSON200 *MachineWalkthroughRandomResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *GenericError
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ContentForbidden
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetMachineWalkthroughRandomResponse200Headers
 }
@@ -27850,6 +28625,11 @@ func (r GetMachineWalkthroughRandomResponse) GetJSON200() *MachineWalkthroughRan
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
 func (r GetMachineWalkthroughRandomResponse) GetJSON400() *GenericError {
 	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetMachineWalkthroughRandomResponse) GetJSON403() *ContentForbidden {
+	return r.JSON403
 }
 
 // GetBody returns the raw response body bytes
@@ -28018,6 +28798,8 @@ type GetMachineWalkthroughsResponse struct {
 	JSON200 *MachineWalkthroughsMachineIdResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *GenericError
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ContentForbidden
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetMachineWalkthroughsResponse200Headers
 }
@@ -28030,6 +28812,11 @@ func (r GetMachineWalkthroughsResponse) GetJSON200() *MachineWalkthroughsMachine
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
 func (r GetMachineWalkthroughsResponse) GetJSON400() *GenericError {
 	return r.JSON400
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetMachineWalkthroughsResponse) GetJSON403() *ContentForbidden {
+	return r.JSON403
 }
 
 // GetBody returns the raw response body bytes
@@ -28523,11 +29310,18 @@ type GetPublicProfileBadgesResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublicProfileBadgesSourceResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *PublicProfileNotFound
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetPublicProfileBadgesResponse) GetJSON200() *PublicProfileBadgesSourceResponse {
 	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetPublicProfileBadgesResponse) GetJSON404() *PublicProfileNotFound {
+	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
@@ -28564,11 +29358,18 @@ type GetPublicProfileChallengeProgressResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublicProfileChallengeProgressSourceResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *PublicProfileNotFound
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetPublicProfileChallengeProgressResponse) GetJSON200() *PublicProfileChallengeProgressSourceResponse {
 	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetPublicProfileChallengeProgressResponse) GetJSON404() *PublicProfileNotFound {
+	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
@@ -28605,11 +29406,18 @@ type GetPublicProfileFortressProgressResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublicProfileFortressProgressSourceResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *PublicProfileNotFound
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetPublicProfileFortressProgressResponse) GetJSON200() *PublicProfileFortressProgressSourceResponse {
 	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetPublicProfileFortressProgressResponse) GetJSON404() *PublicProfileNotFound {
+	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
@@ -28646,11 +29454,18 @@ type GetPublicProfileMachineProgressResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublicProfileMachineProgressSourceResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *PublicProfileNotFound
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetPublicProfileMachineProgressResponse) GetJSON200() *PublicProfileMachineProgressSourceResponse {
 	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetPublicProfileMachineProgressResponse) GetJSON404() *PublicProfileNotFound {
+	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
@@ -28687,11 +29502,18 @@ type GetPublicProfileProlabProgressResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublicProfileProlabProgressSourceResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *PublicProfileNotFound
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetPublicProfileProlabProgressResponse) GetJSON200() *PublicProfileProlabProgressSourceResponse {
 	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetPublicProfileProlabProgressResponse) GetJSON404() *PublicProfileNotFound {
+	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
@@ -28728,11 +29550,18 @@ type GetPublicProfileSherlockProgressResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublicProfileSherlockProgressSourceResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *PublicProfileNotFound
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetPublicProfileSherlockProgressResponse) GetJSON200() *PublicProfileSherlockProgressSourceResponse {
 	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetPublicProfileSherlockProgressResponse) GetJSON404() *PublicProfileNotFound {
+	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
@@ -28769,11 +29598,18 @@ type GetPublicProfileResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *PublicProfileSourceResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *PublicProfileNotFound
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetPublicProfileResponse) GetJSON200() *PublicProfileSourceResponse {
 	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetPublicProfileResponse) GetJSON404() *PublicProfileNotFound {
+	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
@@ -30410,6 +31246,8 @@ type GetSeasonMachineActiveResponse struct {
 	JSON200 *SeasonMachineActiveResponse
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *GenericError
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ActiveSeasonMachineNotFound
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *GetSeasonMachineActiveResponse200Headers
 }
@@ -30422,6 +31260,11 @@ func (r GetSeasonMachineActiveResponse) GetJSON200() *SeasonMachineActiveRespons
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
 func (r GetSeasonMachineActiveResponse) GetJSON400() *GenericError {
 	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetSeasonMachineActiveResponse) GetJSON404() *ActiveSeasonMachineNotFound {
+	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
@@ -34544,6 +35387,102 @@ func (r GetSubscriptionBillingHistoryResponse) ContentType() string {
 	return ""
 }
 
+type GetSubscriptionBillingInfoResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON2XX the response for an HTTP 2XX `application/json` response
+	JSON2XX *SubscriptionBillingInfoResponse
+}
+
+// GetJSON2XX returns the response for an HTTP 2XX `application/json` response
+func (r GetSubscriptionBillingInfoResponse) GetJSON2XX() *SubscriptionBillingInfoResponse {
+	return r.JSON2XX
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSubscriptionBillingInfoResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSubscriptionBillingInfoResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSubscriptionBillingInfoResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSubscriptionBillingInfoResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PutSubscriptionBillingInfoResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON2XX the response for an HTTP 2XX `application/json` response
+	JSON2XX *SubscriptionBillingUpdateResultResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *SubscriptionPaymentErrorResponse
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *SubscriptionPaymentErrorResponse
+}
+
+// GetJSON2XX returns the response for an HTTP 2XX `application/json` response
+func (r PutSubscriptionBillingInfoResponse) GetJSON2XX() *SubscriptionBillingUpdateResultResponse {
+	return r.JSON2XX
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PutSubscriptionBillingInfoResponse) GetJSON409() *SubscriptionPaymentErrorResponse {
+	return r.JSON409
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PutSubscriptionBillingInfoResponse) GetJSONDefault() *SubscriptionPaymentErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r PutSubscriptionBillingInfoResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PutSubscriptionBillingInfoResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PutSubscriptionBillingInfoResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PutSubscriptionBillingInfoResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetSubscriptionCancellationReasonsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -34667,6 +35606,54 @@ func (r GetSubscriptionManagementResponse) ContentType() string {
 	return ""
 }
 
+type PostSubscriptionPurchaseResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *SubscriptionPaymentErrorResponse
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *SubscriptionPaymentErrorResponse
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PostSubscriptionPurchaseResponse) GetJSON409() *SubscriptionPaymentErrorResponse {
+	return r.JSON409
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PostSubscriptionPurchaseResponse) GetJSONDefault() *SubscriptionPaymentErrorResponse {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r PostSubscriptionPurchaseResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostSubscriptionPurchaseResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostSubscriptionPurchaseResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostSubscriptionPurchaseResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetSubscriptionRecentlyUpdatedResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -34752,6 +35739,13 @@ func (r GetSubscriptionThankYouResponse) ContentType() string {
 type PostSourceSubscriptionUpgradeToPlanResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *GenericError
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r PostSourceSubscriptionUpgradeToPlanResponse) GetJSONDefault() *GenericError {
+	return r.JSONDefault
 }
 
 // GetBody returns the raw response body bytes
@@ -36022,6 +37016,36 @@ func (c *ClientWithResponses) PostContainerStopWithFormdataBodyWithResponse(ctx 
 		return nil, err
 	}
 	return ParsePostContainerStopResponse(rsp)
+}
+
+// PostContentLifecycleDispatchWithBodyWithResponse Record a content lifecycle event
+//
+// Reports a content interaction such as viewing a page or requesting a spawn.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /content-lifecycle/dispatch (the `PostContentLifecycleDispatch` operationId).
+func (c *ClientWithResponses) PostContentLifecycleDispatchWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostContentLifecycleDispatchResponse, error) {
+	rsp, err := c.PostContentLifecycleDispatchWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostContentLifecycleDispatchResponse(rsp)
+}
+
+// PostContentLifecycleDispatchWithResponse Record a content lifecycle event
+//
+// Reports a content interaction such as viewing a page or requesting a spawn.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /content-lifecycle/dispatch (the `PostContentLifecycleDispatch` operationId).
+func (c *ClientWithResponses) PostContentLifecycleDispatchWithResponse(ctx context.Context, body PostContentLifecycleDispatchJSONRequestBody, reqEditors ...RequestEditorFn) (*PostContentLifecycleDispatchResponse, error) {
+	rsp, err := c.PostContentLifecycleDispatch(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostContentLifecycleDispatchResponse(rsp)
 }
 
 // GetFortressWithResponse Get fortress profile
@@ -38843,6 +39867,51 @@ func (c *ClientWithResponses) GetSubscriptionBillingHistoryWithResponse(ctx cont
 	return ParseGetSubscriptionBillingHistoryResponse(rsp)
 }
 
+// GetSubscriptionBillingInfoWithResponse Get subscription billing information
+//
+// Returns the account's billing details and payment method.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /user/subscriptions/billing-info (the `GetSubscriptionBillingInfo` operationId).
+func (c *ClientWithResponses) GetSubscriptionBillingInfoWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSubscriptionBillingInfoResponse, error) {
+	rsp, err := c.GetSubscriptionBillingInfo(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSubscriptionBillingInfoResponse(rsp)
+}
+
+// PutSubscriptionBillingInfoWithBodyWithResponse Update subscription billing information
+//
+// Updates billing details and returns the payment method.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /user/subscriptions/billing-info (the `PutSubscriptionBillingInfo` operationId).
+func (c *ClientWithResponses) PutSubscriptionBillingInfoWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutSubscriptionBillingInfoResponse, error) {
+	rsp, err := c.PutSubscriptionBillingInfoWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutSubscriptionBillingInfoResponse(rsp)
+}
+
+// PutSubscriptionBillingInfoWithResponse Update subscription billing information
+//
+// Updates billing details and returns the payment method.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /user/subscriptions/billing-info (the `PutSubscriptionBillingInfo` operationId).
+func (c *ClientWithResponses) PutSubscriptionBillingInfoWithResponse(ctx context.Context, body PutSubscriptionBillingInfoJSONRequestBody, reqEditors ...RequestEditorFn) (*PutSubscriptionBillingInfoResponse, error) {
+	rsp, err := c.PutSubscriptionBillingInfo(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePutSubscriptionBillingInfoResponse(rsp)
+}
+
 // GetSubscriptionCancellationReasonsWithResponse List subscription cancellation reasons
 //
 // List subscription cancellation reasons.
@@ -38886,6 +39955,36 @@ func (c *ClientWithResponses) GetSubscriptionManagementWithResponse(ctx context.
 		return nil, err
 	}
 	return ParseGetSubscriptionManagementResponse(rsp)
+}
+
+// PostSubscriptionPurchaseWithBodyWithResponse Purchase a subscription
+//
+// Submits a subscription purchase for the selected plan and currency.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /user/subscriptions/purchase (the `PostSubscriptionPurchase` operationId).
+func (c *ClientWithResponses) PostSubscriptionPurchaseWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostSubscriptionPurchaseResponse, error) {
+	rsp, err := c.PostSubscriptionPurchaseWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostSubscriptionPurchaseResponse(rsp)
+}
+
+// PostSubscriptionPurchaseWithResponse Purchase a subscription
+//
+// Submits a subscription purchase for the selected plan and currency.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /user/subscriptions/purchase (the `PostSubscriptionPurchase` operationId).
+func (c *ClientWithResponses) PostSubscriptionPurchaseWithResponse(ctx context.Context, body PostSubscriptionPurchaseJSONRequestBody, reqEditors ...RequestEditorFn) (*PostSubscriptionPurchaseResponse, error) {
+	rsp, err := c.PostSubscriptionPurchase(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostSubscriptionPurchaseResponse(rsp)
 }
 
 // GetSubscriptionRecentlyUpdatedWithResponse Check recent subscription-status updates
@@ -39953,6 +41052,13 @@ func ParseGetChallengeSuggestedResponse(rsp *http.Response) (*GetChallengeSugges
 		}
 		response.JSON400 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ChallengeSuggestionsForbidden
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	}
 
 	switch {
@@ -40006,6 +41112,13 @@ func ParseGetChallengeWriteupResponse(rsp *http.Response) (*GetChallengeWriteupR
 		}
 		response.JSON400 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ContentForbidden
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	}
 
 	switch {
@@ -40058,6 +41171,13 @@ func ParseGetChallengeWriteupOfficialResponse(rsp *http.Response) (*GetChallenge
 			return nil, err
 		}
 		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ContentForbidden
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	}
 
@@ -40180,6 +41300,13 @@ func ParseGetChallengeDownloadResponse(rsp *http.Response) (*GetChallengeDownloa
 			return nil, err
 		}
 		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ContentForbidden
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	}
 
@@ -40515,6 +41642,22 @@ func ParsePostContainerStopResponse(rsp *http.Response) (*PostContainerStopRespo
 			headers.XRatelimitRemaining = value
 		}
 		response.Headers200 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePostContentLifecycleDispatchResponse parses an HTTP response from a PostContentLifecycleDispatchWithResponse call
+func ParsePostContentLifecycleDispatchResponse(rsp *http.Response) (*PostContentLifecycleDispatchResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostContentLifecycleDispatchResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
 	}
 
 	return response, nil
@@ -41301,6 +42444,13 @@ func ParseGetMachineWalkthroughRandomResponse(rsp *http.Response) (*GetMachineWa
 		}
 		response.JSON400 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ContentForbidden
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	}
 
 	switch {
@@ -41438,6 +42588,13 @@ func ParseGetMachineWalkthroughsResponse(rsp *http.Response) (*GetMachineWalkthr
 			return nil, err
 		}
 		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ContentForbidden
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	}
 
@@ -41840,6 +42997,13 @@ func ParseGetPublicProfileBadgesResponse(rsp *http.Response) (*GetPublicProfileB
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest PublicProfileNotFound
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
 	}
 
 	return response, nil
@@ -41865,6 +43029,13 @@ func ParseGetPublicProfileChallengeProgressResponse(rsp *http.Response) (*GetPub
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest PublicProfileNotFound
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
@@ -41892,6 +43063,13 @@ func ParseGetPublicProfileFortressProgressResponse(rsp *http.Response) (*GetPubl
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest PublicProfileNotFound
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
 	}
 
 	return response, nil
@@ -41917,6 +43095,13 @@ func ParseGetPublicProfileMachineProgressResponse(rsp *http.Response) (*GetPubli
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest PublicProfileNotFound
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
@@ -41944,6 +43129,13 @@ func ParseGetPublicProfileProlabProgressResponse(rsp *http.Response) (*GetPublic
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest PublicProfileNotFound
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
 	}
 
 	return response, nil
@@ -41970,6 +43162,13 @@ func ParseGetPublicProfileSherlockProgressResponse(rsp *http.Response) (*GetPubl
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest PublicProfileNotFound
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
 	}
 
 	return response, nil
@@ -41995,6 +43194,13 @@ func ParseGetPublicProfileResponse(rsp *http.Response) (*GetPublicProfileRespons
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest PublicProfileNotFound
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
@@ -43296,6 +44502,13 @@ func ParseGetSeasonMachineActiveResponse(rsp *http.Response) (*GetSeasonMachineA
 			return nil, err
 		}
 		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ActiveSeasonMachineNotFound
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	}
 
@@ -46573,6 +47786,78 @@ func ParseGetSubscriptionBillingHistoryResponse(rsp *http.Response) (*GetSubscri
 	return response, nil
 }
 
+// ParseGetSubscriptionBillingInfoResponse parses an HTTP response from a GetSubscriptionBillingInfoWithResponse call
+func ParseGetSubscriptionBillingInfoResponse(rsp *http.Response) (*GetSubscriptionBillingInfoResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSubscriptionBillingInfoResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode/100 == 2:
+		var dest SubscriptionBillingInfoResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON2XX = &dest
+
+	case rsp.StatusCode == 404:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParsePutSubscriptionBillingInfoResponse parses an HTTP response from a PutSubscriptionBillingInfoWithResponse call
+func ParsePutSubscriptionBillingInfoResponse(rsp *http.Response) (*PutSubscriptionBillingInfoResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PutSubscriptionBillingInfoResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode/100 == 2:
+		var dest SubscriptionBillingUpdateResultResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON2XX = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest SubscriptionPaymentErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case rsp.StatusCode == 429:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest SubscriptionPaymentErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetSubscriptionCancellationReasonsResponse parses an HTTP response from a GetSubscriptionCancellationReasonsWithResponse call
 func ParseGetSubscriptionCancellationReasonsResponse(rsp *http.Response) (*GetSubscriptionCancellationReasonsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -46651,6 +47936,45 @@ func ParseGetSubscriptionManagementResponse(rsp *http.Response) (*GetSubscriptio
 	return response, nil
 }
 
+// ParsePostSubscriptionPurchaseResponse parses an HTTP response from a PostSubscriptionPurchaseWithResponse call
+func ParsePostSubscriptionPurchaseResponse(rsp *http.Response) (*PostSubscriptionPurchaseResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostSubscriptionPurchaseResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode/100 == 2:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest SubscriptionPaymentErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case rsp.StatusCode == 429:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest SubscriptionPaymentErrorResponse
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetSubscriptionRecentlyUpdatedResponse parses an HTTP response from a GetSubscriptionRecentlyUpdatedWithResponse call
 func ParseGetSubscriptionRecentlyUpdatedResponse(rsp *http.Response) (*GetSubscriptionRecentlyUpdatedResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -46714,6 +48038,19 @@ func ParsePostSourceSubscriptionUpgradeToPlanResponse(rsp *http.Response) (*Post
 	response := &PostSourceSubscriptionUpgradeToPlanResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode/100 == 2:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest GenericError
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
 	}
 
 	return response, nil
