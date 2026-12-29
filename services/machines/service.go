@@ -663,15 +663,26 @@ var credentialPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\busername\b[:\s]*([^\s:;,/]+)\s*(?:[:;,\-]\s*)?\bpassword\b[:\s]*(\S+)`), // Username: alice Password: example
 	regexp.MustCompile(`(?i)account[^:]*:\s*([^\s/]+)\s*/\s*(\S+)`),                                   // account for MSSQL: alice / example
 	regexp.MustCompile(`(?i)\b(?:user|username|account)\b[:\s]*([^\s/]+)\s*/\s*(\S+)`),                // user: alice / example
+	regexp.MustCompile(`(\*\*[^\s/]+\*\*)(?:\s*/\s*|\s+)(\*\*\S+\*\*)`),                               // **alice** **example**
 }
 
 func extractCredentials(s string) Credentials {
 	for _, pattern := range credentialPatterns {
 		if m := pattern.FindStringSubmatch(s); len(m) == 3 {
-			return Credentials{Username: strings.TrimSpace(m[1]), Password: strings.TrimSpace(m[2])}
+			return Credentials{Username: credentialValue(m[1]), Password: credentialValue(m[2])}
 		}
 	}
 	return Credentials{}
+}
+
+// Strip one matched bold wrapper, preserving literal asterisks inside the value.
+func credentialValue(value string) string {
+	if inner, ok := strings.CutPrefix(value, "**"); ok {
+		if plain, ok := strings.CutSuffix(strings.TrimRight(inner, ".,;:"), "**"); ok && plain != "" {
+			return plain
+		}
+	}
+	return value
 }
 
 func wrapMachineProfileInfo(x v4Client.MachineProfileInfo) MachineProfileInfo {
