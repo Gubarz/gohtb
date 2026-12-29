@@ -12,7 +12,7 @@ go get github.com/gubarz/gohtb@latest
 ```
 
 ## Requirements
-- Go `1.24+`
+- Go `1.26+`
 - A valid HTB API token - create one [here](https://app.hackthebox.com/account-settings)
 
 ## Quick Start
