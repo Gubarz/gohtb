@@ -911,6 +911,7 @@ type MachinesItem struct {
 	FeedbackForChart         FeedbackForChart `json:"feedbackForChart"`
 	FirstCreator             MachineCreator   `json:"firstCreator"`
 	Free                     bool             `json:"free"`
+	HasWriteup               bool             `json:"hasWriteup,omitempty"`
 	Id                       int              `json:"id"`
 	Ip                       string           `json:"ip,omitempty"`
 	IsSingleFlag             bool             `json:"isSingleFlag"`
@@ -1015,12 +1016,15 @@ type SeasonActiveContentItem struct {
 	Avatar                string                                    `json:"avatar,omitempty"`
 	BloodPoints           any                                       `json:"blood_points,omitempty"`
 	Category              any                                       `json:"category,omitempty"`
+	CompletionPoints      int                                       `json:"completion_points,omitempty"`
 	ContentId             string                                    `json:"content_id,omitempty"`
 	DifficultyText        string                                    `json:"difficulty_text,omitempty"`
 	Id                    int                                       `json:"id,omitempty"`
+	IsActive              bool                                      `json:"is_active,omitempty"`
 	IsOwned               any                                       `json:"is_owned,omitempty"`
 	IsOwnedRoot           bool                                      `json:"is_owned_root,omitempty"`
 	IsOwnedUser           bool                                      `json:"is_owned_user,omitempty"`
+	IsRated               bool                                      `json:"is_rated,omitempty"`
 	IsReleased            bool                                      `json:"is_released,omitempty"`
 	Name                  string                                    `json:"name,omitempty"`
 	NumberOfFlags         int                                       `json:"number_of_flags,omitempty"`
@@ -1075,11 +1079,14 @@ type SeasonActiveDefensiveContent struct {
 	Avatar               any                                            `json:"avatar,omitempty"`
 	BloodPoints          any                                            `json:"blood_points,omitempty"`
 	Category             any                                            `json:"category,omitempty"`
+	CompletionPoints     int                                            `json:"completion_points,omitempty"`
 	DifficultyText       any                                            `json:"difficulty_text,omitempty"`
 	Id                   any                                            `json:"id,omitempty"`
+	IsActive             bool                                           `json:"is_active,omitempty"`
 	IsOwned              any                                            `json:"is_owned,omitempty"`
 	IsOwnedRoot          any                                            `json:"is_owned_root,omitempty"`
 	IsOwnedUser          any                                            `json:"is_owned_user,omitempty"`
+	IsRated              bool                                           `json:"is_rated,omitempty"`
 	IsReleased           any                                            `json:"is_released,omitempty"`
 	Name                 any                                            `json:"name,omitempty"`
 	Os                   any                                            `json:"os,omitempty"`
@@ -1109,6 +1116,7 @@ type SeasonContentItem struct {
 	AuthUserNumberOfFlags any            `json:"auth_user_number_of_flags,omitempty"`
 	Avatar                string         `json:"avatar,omitempty"`
 	BloodPoints           any            `json:"blood_points,omitempty"`
+	Category              any            `json:"category,omitempty"`
 	ContentId             string         `json:"content_id,omitempty"`
 	DifficultyText        string         `json:"difficulty_text,omitempty"`
 	Id                    int            `json:"id,omitempty"`
@@ -1155,6 +1163,7 @@ type SeasonDefensiveContentItem struct {
 	AuthUserNumberOfFlags any            `json:"auth_user_number_of_flags,omitempty"`
 	Avatar                any            `json:"avatar,omitempty"`
 	BloodPoints           any            `json:"blood_points,omitempty"`
+	Category              any            `json:"category,omitempty"`
 	DifficultyText        any            `json:"difficulty_text,omitempty"`
 	Id                    any            `json:"id,omitempty"`
 	IsOwned               any            `json:"is_owned,omitempty"`
@@ -1167,7 +1176,8 @@ type SeasonDefensiveContentItem struct {
 	NumberOfFlags         any            `json:"number_of_flags,omitempty"`
 	Os                    any            `json:"os,omitempty"`
 	Rating                any            `json:"rating,omitempty"`
-	RatingCount           any            `json:"ratingCount,omitempty"`
+	RatingCountCamel      any            `json:"ratingCount,omitempty"`
+	RatingCount           int            `json:"rating_count,omitempty"`
 	ReleaseTime           any            `json:"release_time,omitempty"`
 	RootBloodPoints       any            `json:"root_blood_points,omitempty"`
 	RootPoints            any            `json:"root_points,omitempty"`
@@ -1187,6 +1197,9 @@ type SeasonDefensiveUserProgress struct {
 	TotalSeasonBloods int                                          `json:"total_season_bloods,omitempty"`
 	TotalSeasonFlags  SeasonDefensiveUserProgress_TotalSeasonFlags `json:"total_season_flags,omitempty"`
 	TotalSeasonPoints int                                          `json:"total_season_points,omitempty"`
+
+	// TotalSeasonSherlocks Completed and total counts.
+	TotalSeasonSherlocks SeasonProgressCount `json:"total_season_sherlocks,omitempty"`
 
 	// TotalSeasonTasks Completed and total counts.
 	TotalSeasonTasks     SeasonProgressCount `json:"total_season_tasks,omitempty"`
@@ -1632,6 +1645,8 @@ type SubscriptionPricingSourcePrice struct {
 	Currency             string         `json:"currency,omitempty"`
 	PerPeriod            int            `json:"per_period,omitempty"`
 	Setup                int            `json:"setup,omitempty"`
+	TaxIncluded          bool           `json:"tax_included,omitempty"`
+	TaxRate              float32        `json:"tax_rate,omitempty"`
 	AdditionalProperties map[string]any `json:"-"`
 }
 
@@ -1673,6 +1688,7 @@ type SubscriptionPricingSourceProduct_Entitlements_Content struct {
 // SubscriptionPricingSourceProduct_Entitlements defines model for SubscriptionPricingSourceProduct.Entitlements.
 type SubscriptionPricingSourceProduct_Entitlements struct {
 	Content              SubscriptionPricingSourceProduct_Entitlements_Content `json:"content,omitempty"`
+	Summary              string                                                `json:"summary,omitempty"`
 	AdditionalProperties map[string]any                                        `json:"-"`
 }
 
@@ -2126,13 +2142,14 @@ type UserProfileActivityBase struct {
 	Avatar string `json:"avatar,omitempty"`
 
 	// AvatarUrl Avatar URL for the activity entry.
-	AvatarUrl string    `json:"avatarUrl,omitempty"`
-	Blood     bool      `json:"blood,omitempty"`
-	Id        int       `json:"id"`
-	Name      string    `json:"name"`
-	OwnDate   time.Time `json:"ownDate"`
-	Points    int       `json:"points"`
-	Type      string    `json:"type"`
+	AvatarUrl      string    `json:"avatarUrl,omitempty"`
+	AvatarUrlSnake string    `json:"avatar_url,omitempty"`
+	Blood          bool      `json:"blood,omitempty"`
+	Id             int       `json:"id"`
+	Name           string    `json:"name"`
+	OwnDate        time.Time `json:"ownDate"`
+	Points         int       `json:"points"`
+	Type           string    `json:"type"`
 }
 
 // UserProfileActivityChallenge defines model for UserProfileActivityChallenge.
@@ -2140,14 +2157,15 @@ type UserProfileActivityChallenge struct {
 	Avatar string `json:"avatar,omitempty"`
 
 	// AvatarUrl Avatar URL for the activity entry.
-	AvatarUrl    string                           `json:"avatarUrl,omitempty"`
-	Blood        bool                             `json:"blood"`
-	CategoryName string                           `json:"categoryName"`
-	Id           int                              `json:"id"`
-	Name         string                           `json:"name"`
-	OwnDate      time.Time                        `json:"ownDate"`
-	Points       int                              `json:"points"`
-	Type         UserProfileActivityChallengeType `json:"type"`
+	AvatarUrl      string                           `json:"avatarUrl,omitempty"`
+	AvatarUrlSnake string                           `json:"avatar_url,omitempty"`
+	Blood          bool                             `json:"blood"`
+	CategoryName   string                           `json:"categoryName"`
+	Id             int                              `json:"id"`
+	Name           string                           `json:"name"`
+	OwnDate        time.Time                        `json:"ownDate"`
+	Points         int                              `json:"points"`
+	Type           UserProfileActivityChallengeType `json:"type"`
 }
 
 // UserProfileActivityChallengeType defines model for UserProfileActivityChallenge.Type.
@@ -2161,15 +2179,16 @@ type UserProfileActivityFortress struct {
 	Avatar string `json:"avatar,omitempty"`
 
 	// AvatarUrl Avatar URL for the activity entry.
-	AvatarUrl    string                          `json:"avatarUrl,omitempty"`
-	Blood        bool                            `json:"blood,omitempty"`
-	FortressId   int                             `json:"fortressId"`
-	FortressName string                          `json:"fortressName"`
-	Id           int                             `json:"id"`
-	Name         string                          `json:"name"`
-	OwnDate      time.Time                       `json:"ownDate"`
-	Points       int                             `json:"points"`
-	Type         UserProfileActivityFortressType `json:"type"`
+	AvatarUrl      string                          `json:"avatarUrl,omitempty"`
+	AvatarUrlSnake string                          `json:"avatar_url,omitempty"`
+	Blood          bool                            `json:"blood,omitempty"`
+	FortressId     int                             `json:"fortressId"`
+	FortressName   string                          `json:"fortressName"`
+	Id             int                             `json:"id"`
+	Name           string                          `json:"name"`
+	OwnDate        time.Time                       `json:"ownDate"`
+	Points         int                             `json:"points"`
+	Type           UserProfileActivityFortressType `json:"type"`
 }
 
 // UserProfileActivityFortressType defines model for UserProfileActivityFortress.Type.
@@ -2185,13 +2204,14 @@ type UserProfileActivityMachineBase struct {
 	Avatar string `json:"avatar,omitempty"`
 
 	// AvatarUrl Avatar URL for the activity entry.
-	AvatarUrl string    `json:"avatarUrl,omitempty"`
-	Blood     bool      `json:"blood"`
-	Id        int       `json:"id"`
-	Name      string    `json:"name"`
-	OwnDate   time.Time `json:"ownDate"`
-	Points    int       `json:"points"`
-	Type      string    `json:"type"`
+	AvatarUrl      string    `json:"avatarUrl,omitempty"`
+	AvatarUrlSnake string    `json:"avatar_url,omitempty"`
+	Blood          bool      `json:"blood"`
+	Id             int       `json:"id"`
+	Name           string    `json:"name"`
+	OwnDate        time.Time `json:"ownDate"`
+	Points         int       `json:"points"`
+	Type           string    `json:"type"`
 }
 
 // UserProfileActivityMachineOwn defines model for UserProfileActivityMachineOwn.
@@ -2199,13 +2219,14 @@ type UserProfileActivityMachineOwn struct {
 	Avatar string `json:"avatar,omitempty"`
 
 	// AvatarUrl Avatar URL for the activity entry.
-	AvatarUrl string                            `json:"avatarUrl,omitempty"`
-	Blood     bool                              `json:"blood"`
-	Id        int                               `json:"id"`
-	Name      string                            `json:"name"`
-	OwnDate   time.Time                         `json:"ownDate"`
-	Points    int                               `json:"points"`
-	Type      UserProfileActivityMachineOwnType `json:"type"`
+	AvatarUrl      string                            `json:"avatarUrl,omitempty"`
+	AvatarUrlSnake string                            `json:"avatar_url,omitempty"`
+	Blood          bool                              `json:"blood"`
+	Id             int                               `json:"id"`
+	Name           string                            `json:"name"`
+	OwnDate        time.Time                         `json:"ownDate"`
+	Points         int                               `json:"points"`
+	Type           UserProfileActivityMachineOwnType `json:"type"`
 }
 
 // UserProfileActivityMachineOwnType defines model for UserProfileActivityMachineOwn.Type.
@@ -2217,6 +2238,7 @@ type UserProfileActivityProlab struct {
 
 	// AvatarUrl Avatar URL for the activity entry.
 	AvatarUrl        string                        `json:"avatarUrl,omitempty"`
+	AvatarUrlSnake   string                        `json:"avatar_url,omitempty"`
 	Blood            bool                          `json:"blood,omitempty"`
 	Id               int                           `json:"id"`
 	Name             string                        `json:"name"`
@@ -2242,13 +2264,14 @@ type UserProfileActivitySherlock struct {
 	Avatar string `json:"avatar,omitempty"`
 
 	// AvatarUrl Avatar URL for the activity entry.
-	AvatarUrl string                          `json:"avatarUrl,omitempty"`
-	Blood     bool                            `json:"blood,omitempty"`
-	Id        int                             `json:"id"`
-	Name      string                          `json:"name"`
-	OwnDate   time.Time                       `json:"ownDate"`
-	Points    int                             `json:"points"`
-	Type      UserProfileActivitySherlockType `json:"type"`
+	AvatarUrl      string                          `json:"avatarUrl,omitempty"`
+	AvatarUrlSnake string                          `json:"avatar_url,omitempty"`
+	Blood          bool                            `json:"blood,omitempty"`
+	Id             int                             `json:"id"`
+	Name           string                          `json:"name"`
+	OwnDate        time.Time                       `json:"ownDate"`
+	Points         int                             `json:"points"`
+	Type           UserProfileActivitySherlockType `json:"type"`
 }
 
 // UserProfileActivitySherlockType defines model for UserProfileActivitySherlock.Type.
@@ -2481,6 +2504,11 @@ type UserProfileContentType string
 
 // MachineOwn400Response Schema definition for Own Error Response
 type MachineOwn400Response = MachineOwnErrorResponse
+
+// SeasonNotFound defines model for SeasonNotFound.
+type SeasonNotFound struct {
+	Message string `json:"message,omitempty"`
+}
 
 // UserDashboardFavoritesResponse Dashboard content grouped by content kind.
 type UserDashboardFavoritesResponse = UserDashboardCollections
@@ -2735,6 +2763,14 @@ func (a *SeasonActiveContentItem) UnmarshalJSON(b []byte) error {
 		delete(object, "category")
 	}
 
+	if raw, found := object["completion_points"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.CompletionPoints)
+		if err != nil {
+			return fmt.Errorf("error reading 'completion_points': %w", err)
+		}
+		delete(object, "completion_points")
+	}
+
 	if raw, found := object["content_id"]; found {
 		err = runtime.JSONUnmarshal(raw, &a.ContentId)
 		if err != nil {
@@ -2759,6 +2795,14 @@ func (a *SeasonActiveContentItem) UnmarshalJSON(b []byte) error {
 		delete(object, "id")
 	}
 
+	if raw, found := object["is_active"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.IsActive)
+		if err != nil {
+			return fmt.Errorf("error reading 'is_active': %w", err)
+		}
+		delete(object, "is_active")
+	}
+
 	if raw, found := object["is_owned"]; found {
 		err = runtime.JSONUnmarshal(raw, &a.IsOwned)
 		if err != nil {
@@ -2781,6 +2825,14 @@ func (a *SeasonActiveContentItem) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'is_owned_user': %w", err)
 		}
 		delete(object, "is_owned_user")
+	}
+
+	if raw, found := object["is_rated"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.IsRated)
+		if err != nil {
+			return fmt.Errorf("error reading 'is_rated': %w", err)
+		}
+		delete(object, "is_rated")
 	}
 
 	if raw, found := object["is_released"]; found {
@@ -2944,6 +2996,11 @@ func (a SeasonActiveContentItem) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'category': %w", err)
 	}
 
+	object["completion_points"], err = runtime.JSONMarshal(a.CompletionPoints)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'completion_points': %w", err)
+	}
+
 	object["content_id"], err = runtime.JSONMarshal(a.ContentId)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'content_id': %w", err)
@@ -2959,6 +3016,11 @@ func (a SeasonActiveContentItem) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'id': %w", err)
 	}
 
+	object["is_active"], err = runtime.JSONMarshal(a.IsActive)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'is_active': %w", err)
+	}
+
 	object["is_owned"], err = runtime.JSONMarshal(a.IsOwned)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'is_owned': %w", err)
@@ -2972,6 +3034,11 @@ func (a SeasonActiveContentItem) MarshalJSON() ([]byte, error) {
 	object["is_owned_user"], err = runtime.JSONMarshal(a.IsOwnedUser)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'is_owned_user': %w", err)
+	}
+
+	object["is_rated"], err = runtime.JSONMarshal(a.IsRated)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'is_rated': %w", err)
 	}
 
 	object["is_released"], err = runtime.JSONMarshal(a.IsReleased)
@@ -3354,6 +3421,14 @@ func (a *SeasonActiveDefensiveContent) UnmarshalJSON(b []byte) error {
 		delete(object, "category")
 	}
 
+	if raw, found := object["completion_points"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.CompletionPoints)
+		if err != nil {
+			return fmt.Errorf("error reading 'completion_points': %w", err)
+		}
+		delete(object, "completion_points")
+	}
+
 	if raw, found := object["difficulty_text"]; found {
 		err = runtime.JSONUnmarshal(raw, &a.DifficultyText)
 		if err != nil {
@@ -3368,6 +3443,14 @@ func (a *SeasonActiveDefensiveContent) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'id': %w", err)
 		}
 		delete(object, "id")
+	}
+
+	if raw, found := object["is_active"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.IsActive)
+		if err != nil {
+			return fmt.Errorf("error reading 'is_active': %w", err)
+		}
+		delete(object, "is_active")
 	}
 
 	if raw, found := object["is_owned"]; found {
@@ -3392,6 +3475,14 @@ func (a *SeasonActiveDefensiveContent) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'is_owned_user': %w", err)
 		}
 		delete(object, "is_owned_user")
+	}
+
+	if raw, found := object["is_rated"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.IsRated)
+		if err != nil {
+			return fmt.Errorf("error reading 'is_rated': %w", err)
+		}
+		delete(object, "is_rated")
 	}
 
 	if raw, found := object["is_released"]; found {
@@ -3524,6 +3615,11 @@ func (a SeasonActiveDefensiveContent) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'category': %w", err)
 	}
 
+	object["completion_points"], err = runtime.JSONMarshal(a.CompletionPoints)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'completion_points': %w", err)
+	}
+
 	object["difficulty_text"], err = runtime.JSONMarshal(a.DifficultyText)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'difficulty_text': %w", err)
@@ -3532,6 +3628,11 @@ func (a SeasonActiveDefensiveContent) MarshalJSON() ([]byte, error) {
 	object["id"], err = runtime.JSONMarshal(a.Id)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'id': %w", err)
+	}
+
+	object["is_active"], err = runtime.JSONMarshal(a.IsActive)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'is_active': %w", err)
 	}
 
 	object["is_owned"], err = runtime.JSONMarshal(a.IsOwned)
@@ -3547,6 +3648,11 @@ func (a SeasonActiveDefensiveContent) MarshalJSON() ([]byte, error) {
 	object["is_owned_user"], err = runtime.JSONMarshal(a.IsOwnedUser)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'is_owned_user': %w", err)
+	}
+
+	object["is_rated"], err = runtime.JSONMarshal(a.IsRated)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'is_rated': %w", err)
 	}
 
 	object["is_released"], err = runtime.JSONMarshal(a.IsReleased)
@@ -3762,6 +3868,14 @@ func (a *SeasonContentItem) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'blood_points': %w", err)
 		}
 		delete(object, "blood_points")
+	}
+
+	if raw, found := object["category"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.Category)
+		if err != nil {
+			return fmt.Errorf("error reading 'category': %w", err)
+		}
+		delete(object, "category")
 	}
 
 	if raw, found := object["content_id"]; found {
@@ -3990,6 +4104,11 @@ func (a SeasonContentItem) MarshalJSON() ([]byte, error) {
 	object["blood_points"], err = runtime.JSONMarshal(a.BloodPoints)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'blood_points': %w", err)
+	}
+
+	object["category"], err = runtime.JSONMarshal(a.Category)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'category': %w", err)
 	}
 
 	object["content_id"], err = runtime.JSONMarshal(a.ContentId)
@@ -4330,6 +4449,14 @@ func (a *SeasonDefensiveContentItem) UnmarshalJSON(b []byte) error {
 		delete(object, "blood_points")
 	}
 
+	if raw, found := object["category"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.Category)
+		if err != nil {
+			return fmt.Errorf("error reading 'category': %w", err)
+		}
+		delete(object, "category")
+	}
+
 	if raw, found := object["difficulty_text"]; found {
 		err = runtime.JSONUnmarshal(raw, &a.DifficultyText)
 		if err != nil {
@@ -4427,11 +4554,19 @@ func (a *SeasonDefensiveContentItem) UnmarshalJSON(b []byte) error {
 	}
 
 	if raw, found := object["ratingCount"]; found {
-		err = runtime.JSONUnmarshal(raw, &a.RatingCount)
+		err = runtime.JSONUnmarshal(raw, &a.RatingCountCamel)
 		if err != nil {
 			return fmt.Errorf("error reading 'ratingCount': %w", err)
 		}
 		delete(object, "ratingCount")
+	}
+
+	if raw, found := object["rating_count"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.RatingCount)
+		if err != nil {
+			return fmt.Errorf("error reading 'rating_count': %w", err)
+		}
+		delete(object, "rating_count")
 	}
 
 	if raw, found := object["release_time"]; found {
@@ -4534,6 +4669,11 @@ func (a SeasonDefensiveContentItem) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'blood_points': %w", err)
 	}
 
+	object["category"], err = runtime.JSONMarshal(a.Category)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'category': %w", err)
+	}
+
 	object["difficulty_text"], err = runtime.JSONMarshal(a.DifficultyText)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'difficulty_text': %w", err)
@@ -4594,9 +4734,14 @@ func (a SeasonDefensiveContentItem) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'rating': %w", err)
 	}
 
-	object["ratingCount"], err = runtime.JSONMarshal(a.RatingCount)
+	object["ratingCount"], err = runtime.JSONMarshal(a.RatingCountCamel)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'ratingCount': %w", err)
+	}
+
+	object["rating_count"], err = runtime.JSONMarshal(a.RatingCount)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'rating_count': %w", err)
 	}
 
 	object["release_time"], err = runtime.JSONMarshal(a.ReleaseTime)
@@ -4716,6 +4861,14 @@ func (a *SeasonDefensiveUserProgress) UnmarshalJSON(b []byte) error {
 		delete(object, "total_season_points")
 	}
 
+	if raw, found := object["total_season_sherlocks"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.TotalSeasonSherlocks)
+		if err != nil {
+			return fmt.Errorf("error reading 'total_season_sherlocks': %w", err)
+		}
+		delete(object, "total_season_sherlocks")
+	}
+
 	if raw, found := object["total_season_tasks"]; found {
 		err = runtime.JSONUnmarshal(raw, &a.TotalSeasonTasks)
 		if err != nil {
@@ -4771,6 +4924,11 @@ func (a SeasonDefensiveUserProgress) MarshalJSON() ([]byte, error) {
 	object["total_season_points"], err = runtime.JSONMarshal(a.TotalSeasonPoints)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'total_season_points': %w", err)
+	}
+
+	object["total_season_sherlocks"], err = runtime.JSONMarshal(a.TotalSeasonSherlocks)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'total_season_sherlocks': %w", err)
 	}
 
 	object["total_season_tasks"], err = runtime.JSONMarshal(a.TotalSeasonTasks)
@@ -8107,6 +8265,22 @@ func (a *SubscriptionPricingSourcePrice) UnmarshalJSON(b []byte) error {
 		delete(object, "setup")
 	}
 
+	if raw, found := object["tax_included"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.TaxIncluded)
+		if err != nil {
+			return fmt.Errorf("error reading 'tax_included': %w", err)
+		}
+		delete(object, "tax_included")
+	}
+
+	if raw, found := object["tax_rate"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.TaxRate)
+		if err != nil {
+			return fmt.Errorf("error reading 'tax_rate': %w", err)
+		}
+		delete(object, "tax_rate")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]any)
 		for fieldName, fieldBuf := range object {
@@ -8139,6 +8313,16 @@ func (a SubscriptionPricingSourcePrice) MarshalJSON() ([]byte, error) {
 	object["setup"], err = runtime.JSONMarshal(a.Setup)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'setup': %w", err)
+	}
+
+	object["tax_included"], err = runtime.JSONMarshal(a.TaxIncluded)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'tax_included': %w", err)
+	}
+
+	object["tax_rate"], err = runtime.JSONMarshal(a.TaxRate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'tax_rate': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -8598,6 +8782,14 @@ func (a *SubscriptionPricingSourceProduct_Entitlements) UnmarshalJSON(b []byte) 
 		delete(object, "content")
 	}
 
+	if raw, found := object["summary"]; found {
+		err = runtime.JSONUnmarshal(raw, &a.Summary)
+		if err != nil {
+			return fmt.Errorf("error reading 'summary': %w", err)
+		}
+		delete(object, "summary")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]any)
 		for fieldName, fieldBuf := range object {
@@ -8620,6 +8812,11 @@ func (a SubscriptionPricingSourceProduct_Entitlements) MarshalJSON() ([]byte, er
 	object["content"], err = runtime.JSONMarshal(a.Content)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'content': %w", err)
+	}
+
+	object["summary"], err = runtime.JSONMarshal(a.Summary)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'summary': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -14012,11 +14209,18 @@ type GetSeasonActiveContentResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *SeasonActiveContentResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *SeasonNotFound
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r GetSeasonActiveContentResponse) GetJSON200() *SeasonActiveContentResponse {
 	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetSeasonActiveContentResponse) GetJSON400() *SeasonNotFound {
+	return r.JSON400
 }
 
 // GetBody returns the raw response body bytes
@@ -15342,6 +15546,13 @@ func ParseGetSeasonActiveContentResponse(rsp *http.Response) (*GetSeasonActiveCo
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest SeasonNotFound
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
 
 	}
 
