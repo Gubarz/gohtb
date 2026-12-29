@@ -3,6 +3,7 @@ package common
 import (
 	"net/http"
 	"reflect"
+	"sync"
 
 	"github.com/microcosm-cc/bluemonday"
 )
@@ -25,20 +26,20 @@ func SafeStatus(resp any) int {
 }
 
 var (
-	strictPolicy   = bluemonday.StrictPolicy()
-	sanitizePolicy = bluemonday.UGCPolicy()
+	strictPolicy   = sync.OnceValue(bluemonday.StrictPolicy)
+	sanitizePolicy = sync.OnceValue(bluemonday.UGCPolicy)
 )
 
 func StrictHTML(input string) string {
 	if input == "" {
 		return ""
 	}
-	return strictPolicy.Sanitize(input)
+	return strictPolicy().Sanitize(input)
 }
 
 func SanitizeHTML(input string) string {
 	if input == "" {
 		return ""
 	}
-	return sanitizePolicy.Sanitize(input)
+	return sanitizePolicy().Sanitize(input)
 }
