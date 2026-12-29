@@ -491,9 +491,7 @@ func (h *Handle) switchAndDownload(ctx context.Context, useUDP bool) (VPNFileRes
 	resp, err := h.Switch(ctx)
 
 	if err != nil {
-		return errutil.UnwrapFailure(err, resp.Raw, common.SafeStatus(resp), func(raw []byte) VPNFileResponse {
-			return VPNFileResponse{ResponseMeta: common.ResponseMeta{Raw: raw}}
-		})
+		return VPNFileResponse{ResponseMeta: resp.ResponseMeta}, err
 	}
 
 	if useUDP {
