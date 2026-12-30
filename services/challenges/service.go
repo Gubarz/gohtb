@@ -401,9 +401,16 @@ type ActivityResponse struct {
 //		fmt.Printf("Activity: %s at %s\n", act.Type, act.Date)
 //	}
 func (h *Handle) Activity(ctx context.Context) (ActivityResponse, error) {
+	return h.ActivityWithParams(ctx, nil)
+}
+
+// ActivityWithParams requests recent challenge activity with optional pagination
+// and sorting. The API may ignore these parameters and returns no page metadata.
+func (h *Handle) ActivityWithParams(ctx context.Context, params *v4Client.GetChallengeActivityParams) (ActivityResponse, error) {
 	resp, err := h.client.V4().GetChallengeActivity(
 		h.client.Limiter().Wrap(ctx),
 		h.id,
+		params,
 	)
 	if err != nil {
 		return ActivityResponse{ResponseMeta: common.ResponseMeta{}}, err
