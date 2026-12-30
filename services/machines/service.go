@@ -378,9 +378,16 @@ type ActivityResponse struct {
 //	}
 //	fmt.Printf("Activity items: %d\n", len(activity.Data))
 func (h *Handle) Activity(ctx context.Context) (ActivityResponse, error) {
+	return h.ActivityWithParams(ctx, nil)
+}
+
+// ActivityWithParams requests recent machine activity with optional pagination
+// and sorting. The API may ignore these parameters and returns no page metadata.
+func (h *Handle) ActivityWithParams(ctx context.Context, params *v4Client.GetMachineActivityParams) (ActivityResponse, error) {
 	resp, err := h.client.V4().GetMachineActivity(
 		h.client.Limiter().Wrap(ctx),
 		h.id,
+		params,
 	)
 	if err != nil {
 		return ActivityResponse{ResponseMeta: common.ResponseMeta{}}, err
