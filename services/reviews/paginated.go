@@ -3,8 +3,7 @@ package reviews
 import (
 	"context"
 	"errors"
-	"net/http"
-	"strconv"
+	"slices"
 
 	v4Client "github.com/gubarz/gohtb/httpclient/v4"
 	"github.com/gubarz/gohtb/internal/common"
@@ -19,6 +18,8 @@ type ReviewQuery struct {
 	productId int
 	page      int
 	perPage   int
+	sortBy    v4Client.ReviewSortBy
+	sortType  v4Client.GetReviewPaginatedParamsSortType
 }
 
 // Next moves to the next page in the pagination sequence.
@@ -88,24 +89,48 @@ func (q *ReviewQuery) PerPage(n int) *ReviewQuery {
 	return qc
 }
 
+// SortedBy sets the review fields in priority order. Supported fields are
+// "created_at", "stars", and "helpful_reviews_count".
+func (q *ReviewQuery) SortedBy(fields ...string) *ReviewQuery {
+	qc := ptr.Clone(q)
+	qc.sortBy = slices.Clone(fields)
+	return qc
+}
+
+// Ascending sorts the selected review fields in ascending order.
+func (q *ReviewQuery) Ascending() *ReviewQuery {
+	qc := ptr.Clone(q)
+	qc.sortType = v4Client.GetReviewPaginatedParamsSortTypeAsc
+	return qc
+}
+
+// Descending sorts the selected review fields in descending order.
+func (q *ReviewQuery) Descending() *ReviewQuery {
+	qc := ptr.Clone(q)
+	qc.sortType = v4Client.GetReviewPaginatedParamsSortTypeDesc
+	return qc
+}
+
 func (q *ReviewQuery) fetchResults(ctx context.Context) (ReviewPaginatedResponse, error) {
-	paramsEditor := func(_ context.Context, req *http.Request) error {
-		query := req.URL.Query()
-		if q.page > 0 {
-			query.Set("page", strconv.Itoa(q.page))
+	params := &v4Client.GetReviewPaginatedParams{}
+	if q.page > 0 {
+		params.Page = &q.page
+	}
+	if q.perPage > 0 {
+		params.PerPage = &q.perPage
+	}
+	if len(q.sortBy) > 0 {
+		params.SortBy = q.sortBy
+		if q.sortType != "" {
+			params.SortType = &q.sortType
 		}
-		if q.perPage > 0 {
-			query.Set("per_page", strconv.Itoa(q.perPage))
-		}
-		req.URL.RawQuery = query.Encode()
-		return nil
 	}
 
 	resp, err := q.client.V4().GetReviewPaginated(
 		q.client.Limiter().Wrap(ctx),
 		v4Client.GetReviewPaginatedParamsProduct(q.product),
 		q.productId,
-		paramsEditor,
+		params,
 	)
 	if err != nil {
 		return ReviewPaginatedResponse{ResponseMeta: common.ResponseMeta{}}, err
