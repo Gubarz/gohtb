@@ -20,6 +20,7 @@ type MachineQuery struct {
 	sortType      v5Client.GetMachinesParamsSortType
 	difficulty    v5Client.MachineDifficulty
 	os            v5Client.Os
+	tags          v5Client.ContentTags
 	keyword       v5Client.Keyword
 	state         v5Client.State
 	free          *v5Client.GetMachinesParamsFree
@@ -228,6 +229,14 @@ func (q *MachineQuery) ByState(val string) *MachineQuery {
 	return q.ByStateList(val)
 }
 
+// ByTags filters retired machines by tag IDs within a tag category.
+// Repeated calls add tags to the same or different categories.
+func (q *MachineQuery) ByTags(categoryID int, tagIDs ...int) *MachineQuery {
+	qc := ptr.Clone(q)
+	qc.tags = common.AppendTags(q.tags, categoryID, tagIDs)
+	return qc
+}
+
 // SortedBy sets the field to sort results by.
 // Valid values include "release-date", "name", "user-owns", "system-owns", "rating", "user-difficulty".
 // Returns a new MachineQuery that can be further chained with Ascending() or Descending().
@@ -349,6 +358,10 @@ func (q *MachineQuery) fetchResults(ctx context.Context) (MachinesResponse, erro
 	params := &v5Client.GetMachinesParams{
 		PerPage: &q.perPage,
 		Page:    &q.page,
+	}
+
+	if len(q.tags) > 0 {
+		params.Tags = &q.tags
 	}
 
 	if q.keyword != "" {

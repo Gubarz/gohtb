@@ -17,6 +17,7 @@ type SherlockQuery struct {
 	sortType   v4Client.GetSherlocksParamsSortType
 	difficulty v4Client.Difficulty
 	category   v4Client.Category
+	tags       v4Client.ContentTags
 	keyword    v4Client.Keyword
 	page       int
 	perPage    int

@@ -131,6 +131,14 @@ func (q *SherlockQuery) ByCategoryList(val ...int) *SherlockQuery {
 	return qc
 }
 
+// ByTags filters retired Sherlocks by tag IDs within a tag category.
+// Repeated calls add tags to the same or different categories.
+func (q *SherlockQuery) ByTags(categoryID int, tagIDs ...int) *SherlockQuery {
+	qc := ptr.Clone(q)
+	qc.tags = common.AppendTags(q.tags, categoryID, tagIDs)
+	return qc
+}
+
 // SortedBy sets the field to sort results by.
 // Use SortBySherlock, SortByCategory, SortByRating, SortByUsersSolves, or SortByReleaseDate.
 // Returns a new SherlockQuery that can be further chained with Ascending() or Descending().
@@ -313,6 +321,10 @@ func (q *SherlockQuery) fetchResults(ctx context.Context) (SherlockListResponse,
 
 	if len(q.status) > 0 {
 		params.Status = &q.status
+	}
+
+	if len(q.tags) > 0 {
+		params.Tags = &q.tags
 	}
 
 	if q.keyword != "" {

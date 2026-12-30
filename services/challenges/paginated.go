@@ -129,6 +129,14 @@ func (q *ChallengeQuery) ByCategoryList(val ...int) *ChallengeQuery {
 	return qc
 }
 
+// ByTags filters retired challenges by tag IDs within a tag category.
+// Repeated calls add tags to the same or different categories.
+func (q *ChallengeQuery) ByTags(categoryID int, tagIDs ...int) *ChallengeQuery {
+	qc := ptr.Clone(q)
+	qc.tags = common.AppendTags(q.tags, categoryID, tagIDs)
+	return qc
+}
+
 // SortedBy sets the field to sort results by.
 // Use SortByCategory to sort by category name.
 // Returns a new ChallengeQuery that can be further chained with Ascending() or Descending().
@@ -303,6 +311,10 @@ func (q *ChallengeQuery) fetchResults(ctx context.Context) (ChallengeListRespons
 
 	if len(q.status) > 0 {
 		params.Status = &q.status
+	}
+
+	if len(q.tags) > 0 {
+		params.Tags = &q.tags
 	}
 
 	if q.keyword != "" {
