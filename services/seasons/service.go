@@ -2,6 +2,7 @@ package seasons
 
 import (
 	"context"
+	"net/http"
 
 	v4Client "github.com/gubarz/gohtb/httpclient/v4"
 	v5Client "github.com/gubarz/gohtb/httpclient/v5"
@@ -324,6 +325,7 @@ type LeaderboardResponse struct {
 }
 
 // Leaderboard retrieves season leaderboard entries for players or teams.
+// Empty Season, Country and LeagueRank strings leave those filters unset.
 //
 // Example:
 //
@@ -337,10 +339,17 @@ func (s *Service) Leaderboard(ctx context.Context, leaderboard LeaderboardType, 
 		leaderboard = LeaderboardPlayers
 	}
 
+	// The v4 request builder serializes all three strings whenever params is non-nil.
+	var editors []v4Client.RequestEditorFn
+	if params != nil && (params.Season == "" || params.Country == "" || params.LeagueRank == "") {
+		editors = append(editors, omitEmptyLeaderboardFilters)
+	}
+
 	resp, err := s.base.Client.V4().GetSeasonLeaderboard(
 		s.base.Client.Limiter().Wrap(ctx),
 		v4Client.GetSeasonLeaderboardParamsLeaderboard(leaderboard),
 		params,
+		editors...,
 	)
 	if err != nil {
 		return LeaderboardResponse{ResponseMeta: common.ResponseMeta{}}, err
@@ -355,6 +364,17 @@ func (s *Service) Leaderboard(ctx context.Context, leaderboard LeaderboardType, 
 		Data:         *parsed.JSON200,
 		ResponseMeta: meta,
 	}, nil
+}
+
+func omitEmptyLeaderboardFilters(_ context.Context, req *http.Request) error {
+	query := req.URL.Query()
+	for _, key := range []string{"season", "country", "league_rank"} {
+		if query.Get(key) == "" {
+			query.Del(key)
+		}
+	}
+	req.URL.RawQuery = query.Encode()
+	return nil
 }
 
 // SeasonLeaderboardResponse contains a page of season rankings and HTTP response metadata.
