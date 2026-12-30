@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 
 	v4Client "github.com/gubarz/gohtb/httpclient/v4"
 	"github.com/gubarz/gohtb/internal/common"
@@ -11,11 +12,11 @@ import (
 )
 
 const (
-	SortBySherlock    = v4Client.GetSherlocksParamsSortBy("Sherlock")
-	SortByCategory    = v4Client.GetSherlocksParamsSortBy("Catagory")
-	SortByRating      = v4Client.GetSherlocksParamsSortBy("Rating")
-	SortByUsersSolves = v4Client.GetSherlocksParamsSortBy("Solves")
-	SortByReleaseDate = v4Client.GetSherlocksParamsSortBy("ReleaseDate")
+	SortBySherlock    = "name"
+	SortByCategory    = "category_name"
+	SortByRating      = "rating"
+	SortByUsersSolves = "solves"
+	SortByReleaseDate = "release_date"
 )
 
 const (
@@ -131,20 +132,32 @@ func (q *SherlockQuery) ByCategoryList(val ...int) *SherlockQuery {
 }
 
 // SortedBy sets the field to sort results by.
-// Valid values include "Sherlock", "Category", "Rating", "Solves", and "ReleaseDate".
+// Use SortBySherlock, SortByCategory, SortByRating, SortByUsersSolves, or SortByReleaseDate.
 // Returns a new SherlockQuery that can be further chained with Ascending() or Descending().
 //
 // Example:
 //
-//	sherlocks, err := query.SortedBy("Rating").Descending().Results(ctx)
+//	results, err := query.SortedBy(sherlocks.SortByCategory).Ascending().PerPage(15).Results(ctx)
 //	if err != nil {
 //		log.Fatal(err)
 //	}
-//	fmt.Printf("Sorted sherlocks: %d\n", len(sherlocks.Data))
+//	fmt.Printf("Sorted sherlocks: %d\n", len(results.Data))
 func (q *SherlockQuery) SortedBy(field string) *SherlockQuery {
 	qc := ptr.Clone(q)
-	sortBy := v4Client.GetSherlocksParamsSortBy(field)
-	qc.sortBy = sortBy
+	switch strings.ToLower(field) {
+	case "sherlock", SortBySherlock:
+		qc.sortBy = SortBySherlock
+	case "category", "catagory", SortByCategory:
+		qc.sortBy = SortByCategory
+	case SortByRating:
+		qc.sortBy = SortByRating
+	case SortByUsersSolves:
+		qc.sortBy = SortByUsersSolves
+	case "releasedate", SortByReleaseDate:
+		qc.sortBy = SortByReleaseDate
+	default:
+		qc.sortBy = v4Client.GetSherlocksParamsSortBy(field)
+	}
 	return qc
 }
 
