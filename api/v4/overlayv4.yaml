@@ -42,7 +42,7 @@ actions:
   - target: $.components.parameters.Query.schema
     update:
       x-go-type-skip-optional-pointer: false
-  - target: $.components.parameters.SearchTags.schema
+  - target: $.components.parameters.SearchTags.content['application/json'].schema
     update:
       x-go-type-skip-optional-pointer: false
   - target: $.components.parameters.SherlockSortBy.schema
