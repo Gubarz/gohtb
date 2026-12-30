@@ -27,7 +27,6 @@ func NewService(client service.Client) *Service {
 type Handle struct {
 	client  service.Client
 	keyword string
-	tag     v4Client.SearchTags
 }
 
 // Query creates a search handle for the provided keyword.
@@ -49,12 +48,12 @@ type SearchResponse struct {
 	ResponseMeta common.ResponseMeta
 }
 
-func fetchSearch(ctx context.Context, h *Handle) (SearchResponse, error) {
+func (h *Handle) fetchSearch(ctx context.Context, tag v4Client.GetSearchFetchParamsTags) (SearchResponse, error) {
 	params := &v4Client.GetSearchFetchParams{
 		Query: h.keyword,
 	}
-	if h.tag != nil {
-		params.Tags = &h.tag
+	if tag != "" {
+		params.Tags = &v4Client.SearchTags{string(tag)}
 	}
 	resp, err := h.client.V4().GetSearchFetch(h.client.Limiter().Wrap(ctx), params)
 	if err != nil {
@@ -72,10 +71,6 @@ func fetchSearch(ctx context.Context, h *Handle) (SearchResponse, error) {
 	}, nil
 }
 
-func (h *Handle) setTag(json string) {
-	h.tag = v4Client.SearchTags([]string{json})
-}
-
 // Users searches only user results for the configured query.
 //
 // Example:
@@ -86,8 +81,7 @@ func (h *Handle) setTag(json string) {
 //	}
 //	fmt.Printf("User hits: %d\n", len(users.Data.Users))
 func (h *Handle) Users(ctx context.Context) (SearchResponse, error) {
-	h.setTag(`["users"]`)
-	return fetchSearch(ctx, h)
+	return h.fetchSearch(ctx, v4Client.GetSearchFetchParamsTagsUsers)
 }
 
 // Machines searches only machine results for the configured query.
@@ -100,8 +94,7 @@ func (h *Handle) Users(ctx context.Context) (SearchResponse, error) {
 //	}
 //	fmt.Printf("Machine hits: %d\n", len(machines.Data.Machines))
 func (h *Handle) Machines(ctx context.Context) (SearchResponse, error) {
-	h.setTag(`["machines"]`)
-	return fetchSearch(ctx, h)
+	return h.fetchSearch(ctx, v4Client.GetSearchFetchParamsTagsMachines)
 }
 
 // Challenges searches only challenge results for the configured query.
@@ -114,8 +107,7 @@ func (h *Handle) Machines(ctx context.Context) (SearchResponse, error) {
 //	}
 //	fmt.Printf("Challenge hits: %d\n", len(challenges.Data.Challenges))
 func (h *Handle) Challenges(ctx context.Context) (SearchResponse, error) {
-	h.setTag(`["challenges"]`)
-	return fetchSearch(ctx, h)
+	return h.fetchSearch(ctx, v4Client.GetSearchFetchParamsTagsChallenges)
 }
 
 // Teams searches only team results for the configured query.
@@ -128,8 +120,7 @@ func (h *Handle) Challenges(ctx context.Context) (SearchResponse, error) {
 //	}
 //	fmt.Printf("Team hits: %d\n", len(teams.Data.Teams))
 func (h *Handle) Teams(ctx context.Context) (SearchResponse, error) {
-	h.setTag(`["teams"]`)
-	return fetchSearch(ctx, h)
+	return h.fetchSearch(ctx, v4Client.GetSearchFetchParamsTagsTeams)
 }
 
 // All searches across all supported result types for the configured query.
@@ -142,6 +133,5 @@ func (h *Handle) Teams(ctx context.Context) (SearchResponse, error) {
 //	}
 //	fmt.Printf("Search status: %t\n", results.Data.Status)
 func (h *Handle) All(ctx context.Context) (SearchResponse, error) {
-	h.tag = nil
-	return fetchSearch(ctx, h)
+	return h.fetchSearch(ctx, "")
 }
