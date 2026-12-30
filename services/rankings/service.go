@@ -107,7 +107,16 @@ type UserRankingsResponse struct {
 //	}
 //	fmt.Printf("Users ranked: %d\n", len(users.Data))
 func (s *Service) Users(ctx context.Context) (UserRankingsResponse, error) {
-	resp, err := s.base.Client.V4().GetRankingsUsers(s.base.Client.Limiter().Wrap(ctx))
+	return s.users(ctx, nil)
+}
+
+// VIPUsers retrieves the VIP user rankings.
+func (s *Service) VIPUsers(ctx context.Context) (UserRankingsResponse, error) {
+	return s.users(ctx, &v4Client.GetRankingsUsersParams{Vip: v4Client.GetRankingsUsersParamsVipN1})
+}
+
+func (s *Service) users(ctx context.Context, params *v4Client.GetRankingsUsersParams) (UserRankingsResponse, error) {
+	resp, err := s.base.Client.V4().GetRankingsUsers(s.base.Client.Limiter().Wrap(ctx), params)
 	if err != nil {
 		return UserRankingsResponse{ResponseMeta: common.ResponseMeta{}}, err
 	}
