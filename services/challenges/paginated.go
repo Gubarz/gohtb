@@ -12,11 +12,12 @@ import (
 )
 
 const (
-	SortByChallenge   = v4Client.GetChallengesParamsSortBy("Challenge")
-	SortByCategory    = "category_name"
-	SortByRating      = v4Client.GetChallengesParamsSortBy("Rating")
-	SortByUsersSolves = v4Client.GetChallengesParamsSortBy("Solves")
-	SortByReleaseDate = v4Client.GetChallengesParamsSortBy("ReleaseDate")
+	SortByChallenge      = "name"
+	SortByCategory       = "category_name"
+	SortByRating         = "rating"
+	SortByUsersSolves    = "solves"
+	SortByReleaseDate    = "release_date"
+	SortByUserDifficulty = "user_difficulty"
 )
 
 const (
@@ -138,7 +139,8 @@ func (q *ChallengeQuery) ByTags(categoryID int, tagIDs ...int) *ChallengeQuery {
 }
 
 // SortedBy sets the field to sort results by.
-// Use SortByCategory to sort by category name.
+// Use SortByChallenge, SortByCategory, SortByRating, SortByUsersSolves,
+// SortByReleaseDate, or SortByUserDifficulty.
 // Returns a new ChallengeQuery that can be further chained with Ascending() or Descending().
 //
 // Example:
@@ -151,8 +153,18 @@ func (q *ChallengeQuery) ByTags(categoryID int, tagIDs ...int) *ChallengeQuery {
 func (q *ChallengeQuery) SortedBy(field string) *ChallengeQuery {
 	qc := ptr.Clone(q)
 	switch strings.ToLower(field) {
+	case "challenge", SortByChallenge:
+		qc.sortBy = SortByChallenge
 	case "category", "catagory", SortByCategory:
-		qc.sortBy = v4Client.GetChallengesParamsSortByCategoryName
+		qc.sortBy = SortByCategory
+	case SortByRating:
+		qc.sortBy = SortByRating
+	case SortByUsersSolves:
+		qc.sortBy = SortByUsersSolves
+	case "releasedate", "release-date", SortByReleaseDate:
+		qc.sortBy = SortByReleaseDate
+	case "userdifficulty", "user-difficulty", SortByUserDifficulty:
+		qc.sortBy = SortByUserDifficulty
 	default:
 		qc.sortBy = v4Client.GetChallengesParamsSortBy(field)
 	}
@@ -171,7 +183,7 @@ func (q *ChallengeQuery) sort(val v4Client.GetChallengesParamsSortBy, order v4Cl
 //
 // Example:
 //
-//	challenges, err := query.SortedBy("Rating").Ascending().Results(ctx)
+//	challenges, err := query.SortedBy("rating").Ascending().Results(ctx)
 //	if err != nil {
 //		log.Fatal(err)
 //	}
@@ -188,7 +200,7 @@ func (q *ChallengeQuery) Ascending() *ChallengeQuery {
 //
 // Example:
 //
-//	challenges, err := query.SortedBy("Rating").Descending().Results(ctx)
+//	challenges, err := query.SortedBy("rating").Descending().Results(ctx)
 //	if err != nil {
 //		log.Fatal(err)
 //	}
@@ -345,7 +357,7 @@ func (q *ChallengeQuery) fetchResults(ctx context.Context) (ChallengeListRespons
 //	challenges, err := client.Challenges.List().
 //		ByDifficulty("Hard").
 //		ByState("active").
-//		SortedBy("Rating").Descending().
+//		SortedBy("rating").Descending().
 //		Results(ctx)
 //	if err != nil {
 //		log.Fatal(err)
@@ -408,7 +420,7 @@ func (q *ChallengeQuery) AllResults(ctx context.Context) (ChallengeListResponse,
 //
 //	firstChallenge, err := client.Challenges.List().
 //		ByDifficulty("Insane").
-//		SortedBy("Rating").Descending().
+//		SortedBy("rating").Descending().
 //		First(ctx)
 //	if err != nil {
 //		log.Fatal(err)
