@@ -219,20 +219,23 @@ func (e ReviewProductPath) Valid() bool {
 
 // Defines values for SherlockSortBy.
 const (
-	SherlockSortByCategory SherlockSortBy = "category"
-	SherlockSortByName     SherlockSortBy = "name"
-	SherlockSortByRating   SherlockSortBy = "rating"
-	SherlockSortBySolves   SherlockSortBy = "solves"
+	SherlockSortByCategoryName SherlockSortBy = "category_name"
+	SherlockSortByName         SherlockSortBy = "name"
+	SherlockSortByRating       SherlockSortBy = "rating"
+	SherlockSortByReleaseDate  SherlockSortBy = "release_date"
+	SherlockSortBySolves       SherlockSortBy = "solves"
 )
 
 // Valid indicates whether the value is a known member of the SherlockSortBy enum.
 func (e SherlockSortBy) Valid() bool {
 	switch e {
-	case SherlockSortByCategory:
+	case SherlockSortByCategoryName:
 		return true
 	case SherlockSortByName:
 		return true
 	case SherlockSortByRating:
+		return true
+	case SherlockSortByReleaseDate:
 		return true
 	case SherlockSortBySolves:
 		return true
@@ -246,10 +249,9 @@ const (
 	SortByCategoryName   SortBy = "category_name"
 	SortByName           SortBy = "name"
 	SortByRating         SortBy = "rating"
-	SortByReleaseDate    SortBy = "release-date"
-	SortBySystemOwns     SortBy = "system-owns"
-	SortByUserDifficulty SortBy = "user-difficulty"
-	SortByUserOwns       SortBy = "user-owns"
+	SortByReleaseDate    SortBy = "release_date"
+	SortBySolves         SortBy = "solves"
+	SortByUserDifficulty SortBy = "user_difficulty"
 )
 
 // Valid indicates whether the value is a known member of the SortBy enum.
@@ -263,11 +265,9 @@ func (e SortBy) Valid() bool {
 		return true
 	case SortByReleaseDate:
 		return true
-	case SortBySystemOwns:
+	case SortBySolves:
 		return true
 	case SortByUserDifficulty:
-		return true
-	case SortByUserOwns:
 		return true
 	default:
 		return false
@@ -325,6 +325,45 @@ func (e Todo) Valid() bool {
 	}
 }
 
+// Defines values for GetChallengeActivityParamsSortBy.
+const (
+	GetChallengeActivityParamsSortByCreatedAt           GetChallengeActivityParamsSortBy = "created_at"
+	GetChallengeActivityParamsSortByHelpfulReviewsCount GetChallengeActivityParamsSortBy = "helpful_reviews_count"
+	GetChallengeActivityParamsSortByStars               GetChallengeActivityParamsSortBy = "stars"
+)
+
+// Valid indicates whether the value is a known member of the GetChallengeActivityParamsSortBy enum.
+func (e GetChallengeActivityParamsSortBy) Valid() bool {
+	switch e {
+	case GetChallengeActivityParamsSortByCreatedAt:
+		return true
+	case GetChallengeActivityParamsSortByHelpfulReviewsCount:
+		return true
+	case GetChallengeActivityParamsSortByStars:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetChallengeActivityParamsSortType.
+const (
+	GetChallengeActivityParamsSortTypeAsc  GetChallengeActivityParamsSortType = "asc"
+	GetChallengeActivityParamsSortTypeDesc GetChallengeActivityParamsSortType = "desc"
+)
+
+// Valid indicates whether the value is a known member of the GetChallengeActivityParamsSortType enum.
+func (e GetChallengeActivityParamsSortType) Valid() bool {
+	switch e {
+	case GetChallengeActivityParamsSortTypeAsc:
+		return true
+	case GetChallengeActivityParamsSortTypeDesc:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetChallengesParamsStatus.
 const (
 	GetChallengesParamsStatusComplete    GetChallengesParamsStatus = "complete"
@@ -369,10 +408,9 @@ const (
 	GetChallengesParamsSortByCategoryName   GetChallengesParamsSortBy = "category_name"
 	GetChallengesParamsSortByName           GetChallengesParamsSortBy = "name"
 	GetChallengesParamsSortByRating         GetChallengesParamsSortBy = "rating"
-	GetChallengesParamsSortByReleaseDate    GetChallengesParamsSortBy = "release-date"
-	GetChallengesParamsSortBySystemOwns     GetChallengesParamsSortBy = "system-owns"
-	GetChallengesParamsSortByUserDifficulty GetChallengesParamsSortBy = "user-difficulty"
-	GetChallengesParamsSortByUserOwns       GetChallengesParamsSortBy = "user-owns"
+	GetChallengesParamsSortByReleaseDate    GetChallengesParamsSortBy = "release_date"
+	GetChallengesParamsSortBySolves         GetChallengesParamsSortBy = "solves"
+	GetChallengesParamsSortByUserDifficulty GetChallengesParamsSortBy = "user_difficulty"
 )
 
 // Valid indicates whether the value is a known member of the GetChallengesParamsSortBy enum.
@@ -386,11 +424,9 @@ func (e GetChallengesParamsSortBy) Valid() bool {
 		return true
 	case GetChallengesParamsSortByReleaseDate:
 		return true
-	case GetChallengesParamsSortBySystemOwns:
+	case GetChallengesParamsSortBySolves:
 		return true
 	case GetChallengesParamsSortByUserDifficulty:
-		return true
-	case GetChallengesParamsSortByUserOwns:
 		return true
 	default:
 		return false
@@ -475,6 +511,99 @@ func (e GetConnectionsServersParamsProduct) Valid() bool {
 	case GetConnectionsServersParamsProductLabs:
 		return true
 	case GetConnectionsServersParamsProductStartingPoint:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetMachineActivityParamsSortBy.
+const (
+	GetMachineActivityParamsSortByCreatedAt           GetMachineActivityParamsSortBy = "created_at"
+	GetMachineActivityParamsSortByHelpfulReviewsCount GetMachineActivityParamsSortBy = "helpful_reviews_count"
+	GetMachineActivityParamsSortByStars               GetMachineActivityParamsSortBy = "stars"
+)
+
+// Valid indicates whether the value is a known member of the GetMachineActivityParamsSortBy enum.
+func (e GetMachineActivityParamsSortBy) Valid() bool {
+	switch e {
+	case GetMachineActivityParamsSortByCreatedAt:
+		return true
+	case GetMachineActivityParamsSortByHelpfulReviewsCount:
+		return true
+	case GetMachineActivityParamsSortByStars:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetMachineActivityParamsSortType.
+const (
+	GetMachineActivityParamsSortTypeAsc  GetMachineActivityParamsSortType = "asc"
+	GetMachineActivityParamsSortTypeDesc GetMachineActivityParamsSortType = "desc"
+)
+
+// Valid indicates whether the value is a known member of the GetMachineActivityParamsSortType enum.
+func (e GetMachineActivityParamsSortType) Valid() bool {
+	switch e {
+	case GetMachineActivityParamsSortTypeAsc:
+		return true
+	case GetMachineActivityParamsSortTypeDesc:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetRankingsUsersParamsVip.
+const (
+	GetRankingsUsersParamsVipN1 GetRankingsUsersParamsVip = 1
+)
+
+// Valid indicates whether the value is a known member of the GetRankingsUsersParamsVip enum.
+func (e GetRankingsUsersParamsVip) Valid() bool {
+	switch e {
+	case GetRankingsUsersParamsVipN1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReviewPaginatedParamsSortBy.
+const (
+	CreatedAt           GetReviewPaginatedParamsSortBy = "created_at"
+	HelpfulReviewsCount GetReviewPaginatedParamsSortBy = "helpful_reviews_count"
+	Stars               GetReviewPaginatedParamsSortBy = "stars"
+)
+
+// Valid indicates whether the value is a known member of the GetReviewPaginatedParamsSortBy enum.
+func (e GetReviewPaginatedParamsSortBy) Valid() bool {
+	switch e {
+	case CreatedAt:
+		return true
+	case HelpfulReviewsCount:
+		return true
+	case Stars:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReviewPaginatedParamsSortType.
+const (
+	GetReviewPaginatedParamsSortTypeAsc  GetReviewPaginatedParamsSortType = "asc"
+	GetReviewPaginatedParamsSortTypeDesc GetReviewPaginatedParamsSortType = "desc"
+)
+
+// Valid indicates whether the value is a known member of the GetReviewPaginatedParamsSortType enum.
+func (e GetReviewPaginatedParamsSortType) Valid() bool {
+	switch e {
+	case GetReviewPaginatedParamsSortTypeAsc:
+		return true
+	case GetReviewPaginatedParamsSortTypeDesc:
 		return true
 	default:
 		return false
@@ -567,16 +696,16 @@ func (e GetSeasonLeaderboardTopParamsLeaderboard) Valid() bool {
 
 // Defines values for GetSherlocksParamsSortType.
 const (
-	Asc  GetSherlocksParamsSortType = "asc"
-	Desc GetSherlocksParamsSortType = "desc"
+	GetSherlocksParamsSortTypeAsc  GetSherlocksParamsSortType = "asc"
+	GetSherlocksParamsSortTypeDesc GetSherlocksParamsSortType = "desc"
 )
 
 // Valid indicates whether the value is a known member of the GetSherlocksParamsSortType enum.
 func (e GetSherlocksParamsSortType) Valid() bool {
 	switch e {
-	case Asc:
+	case GetSherlocksParamsSortTypeAsc:
 		return true
-	case Desc:
+	case GetSherlocksParamsSortTypeDesc:
 		return true
 	default:
 		return false
@@ -633,20 +762,23 @@ func (e GetSherlocksParamsState) Valid() bool {
 
 // Defines values for GetSherlocksParamsSortBy.
 const (
-	GetSherlocksParamsSortByCategory GetSherlocksParamsSortBy = "category"
-	GetSherlocksParamsSortByName     GetSherlocksParamsSortBy = "name"
-	GetSherlocksParamsSortByRating   GetSherlocksParamsSortBy = "rating"
-	GetSherlocksParamsSortBySolves   GetSherlocksParamsSortBy = "solves"
+	GetSherlocksParamsSortByCategoryName GetSherlocksParamsSortBy = "category_name"
+	GetSherlocksParamsSortByName         GetSherlocksParamsSortBy = "name"
+	GetSherlocksParamsSortByRating       GetSherlocksParamsSortBy = "rating"
+	GetSherlocksParamsSortByReleaseDate  GetSherlocksParamsSortBy = "release_date"
+	GetSherlocksParamsSortBySolves       GetSherlocksParamsSortBy = "solves"
 )
 
 // Valid indicates whether the value is a known member of the GetSherlocksParamsSortBy enum.
 func (e GetSherlocksParamsSortBy) Valid() bool {
 	switch e {
-	case GetSherlocksParamsSortByCategory:
+	case GetSherlocksParamsSortByCategoryName:
 		return true
 	case GetSherlocksParamsSortByName:
 		return true
 	case GetSherlocksParamsSortByRating:
+		return true
+	case GetSherlocksParamsSortByReleaseDate:
 		return true
 	case GetSherlocksParamsSortBySolves:
 		return true
@@ -667,6 +799,21 @@ func (e GetSherlocksParamsStatus) Valid() bool {
 	case Complete:
 		return true
 	case Incompleted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetSherlocksParamsTodo.
+const (
+	GetSherlocksParamsTodoN1 GetSherlocksParamsTodo = 1
+)
+
+// Valid indicates whether the value is a known member of the GetSherlocksParamsTodo enum.
+func (e GetSherlocksParamsTodo) Valid() bool {
+	switch e {
+	case GetSherlocksParamsTodoN1:
 		return true
 	default:
 		return false
@@ -5468,6 +5615,9 @@ type ChallengeId = int
 // ChallengeSlug defines model for ChallengeSlug.
 type ChallengeSlug = string
 
+// ContentTags defines model for ContentTags.
+type ContentTags map[string][]int
+
 // Difficulty defines model for Difficulty.
 type Difficulty = []string
 
@@ -5533,6 +5683,9 @@ type RequestId = int
 
 // ReviewProductPath defines model for ReviewProductPath.
 type ReviewProductPath string
+
+// ReviewSortBy defines model for ReviewSortBy.
+type ReviewSortBy = []string
 
 // SearchTags defines model for SearchTags.
 type SearchTags = []string
@@ -5866,6 +6019,27 @@ type VirtualMachineRequest = SpawnExtendRequest
 // bearerContextKey is the context key for bearer security scheme
 type bearerContextKey string
 
+// GetChallengeActivityParams defines parameters for GetChallengeActivity.
+type GetChallengeActivityParams struct {
+	// Page Page number
+	Page *Page `form:"page,omitempty" json:"page,omitempty"`
+
+	// PerPage Limit results per page
+	PerPage *PerPage `form:"per_page,omitempty" json:"per_page,omitempty"`
+
+	// SortBy Review fields in sort priority order. Repeat the key for multiple fields.
+	SortBy ReviewSortBy `form:"sort_by[],omitempty" json:"sort_by[],omitempty"`
+
+	// SortType Sort type (asc or desc)
+	SortType *GetChallengeActivityParamsSortType `form:"sort_type,omitempty" json:"sort_type,omitempty"`
+}
+
+// GetChallengeActivityParamsSortBy defines parameters for GetChallengeActivity.
+type GetChallengeActivityParamsSortBy string
+
+// GetChallengeActivityParamsSortType defines parameters for GetChallengeActivity.
+type GetChallengeActivityParamsSortType string
+
 // GetChallengesParams defines parameters for GetChallenges.
 type GetChallengesParams struct {
 	// Page Page number
@@ -5877,7 +6051,7 @@ type GetChallengesParams struct {
 	// Status Omit for both
 	Status *GetChallengesParamsStatus `form:"status,omitempty" json:"status,omitempty"`
 
-	// State Filter by state. You can provide multiple values. For example, state=active&state=retired.
+	// State Filter by state, for example `state=active`. The Labs UI omits state for all content and uses `todo=1` instead for favorites.
 	State *State `form:"state,omitempty" json:"state,omitempty"`
 
 	// SortBy Field to sort by
@@ -5898,6 +6072,9 @@ type GetChallengesParams struct {
 
 	// Todo Filter ToDo
 	Todo *GetChallengesParamsTodo `form:"todo,omitempty" json:"todo,omitempty"`
+
+	// Tags Filter retired content by tag IDs. Use the full query key `tags[<categoryId>][]` for each numeric tag category. Each tag ID repeats the same key, for example `tags[7][]=12&tags[7][]=34`.
+	Tags *ContentTags `form:"tags,omitempty" json:"tags,omitempty"`
 }
 
 // GetChallengesParamsStatus defines parameters for GetChallenges.
@@ -5957,6 +6134,27 @@ type PostFortressFlagFormdataBody struct {
 	Flag string `form:"flag" json:"flag"`
 }
 
+// GetMachineActivityParams defines parameters for GetMachineActivity.
+type GetMachineActivityParams struct {
+	// Page Page number
+	Page *Page `form:"page,omitempty" json:"page,omitempty"`
+
+	// PerPage Limit results per page
+	PerPage *PerPage `form:"per_page,omitempty" json:"per_page,omitempty"`
+
+	// SortBy Review fields in sort priority order. Repeat the key for multiple fields.
+	SortBy ReviewSortBy `form:"sort_by[],omitempty" json:"sort_by[],omitempty"`
+
+	// SortType Sort type (asc or desc)
+	SortType *GetMachineActivityParamsSortType `form:"sort_type,omitempty" json:"sort_type,omitempty"`
+}
+
+// GetMachineActivityParamsSortBy defines parameters for GetMachineActivity.
+type GetMachineActivityParamsSortBy string
+
+// GetMachineActivityParamsSortType defines parameters for GetMachineActivity.
+type GetMachineActivityParamsSortType string
+
 // GetPublicProfileBadgesParams defines parameters for GetPublicProfileBadges.
 type GetPublicProfileBadgesParams struct {
 	// Rare Filter badges by rarity.
@@ -5979,6 +6177,36 @@ type GetPublicTeamActivitySourceParams struct {
 	NPastDays *NPastDays `form:"n_past_days,omitempty" json:"n_past_days,omitempty"`
 }
 
+// GetRankingsUsersParams defines parameters for GetRankingsUsers.
+type GetRankingsUsersParams struct {
+	// Vip Set to 1 for the VIP ranking. Omit for the general ranking.
+	Vip GetRankingsUsersParamsVip `form:"vip,omitempty" json:"vip,omitempty"`
+}
+
+// GetRankingsUsersParamsVip defines parameters for GetRankingsUsers.
+type GetRankingsUsersParamsVip int
+
+// GetReviewPaginatedParams defines parameters for GetReviewPaginated.
+type GetReviewPaginatedParams struct {
+	// Page Page number
+	Page *Page `form:"page,omitempty" json:"page,omitempty"`
+
+	// PerPage Limit results per page
+	PerPage *PerPage `form:"per_page,omitempty" json:"per_page,omitempty"`
+
+	// SortBy Review fields in sort priority order. Repeat the key for multiple fields.
+	SortBy ReviewSortBy `form:"sort_by[],omitempty" json:"sort_by[],omitempty"`
+
+	// SortType Sort type (asc or desc)
+	SortType *GetReviewPaginatedParamsSortType `form:"sort_type,omitempty" json:"sort_type,omitempty"`
+}
+
+// GetReviewPaginatedParamsSortBy defines parameters for GetReviewPaginated.
+type GetReviewPaginatedParamsSortBy string
+
+// GetReviewPaginatedParamsSortType defines parameters for GetReviewPaginated.
+type GetReviewPaginatedParamsSortType string
+
 // GetReviewPaginatedParamsProduct defines parameters for GetReviewPaginated.
 type GetReviewPaginatedParamsProduct string
 
@@ -5987,7 +6215,7 @@ type GetSearchFetchParams struct {
 	// Query Search String
 	Query Query `form:"query" json:"query"`
 
-	// Tags Search Term
+	// Tags Pass the selected search category as a JSON array in a single query value.
 	Tags *SearchTags `form:"tags,omitempty" json:"tags,omitempty"`
 }
 
@@ -5997,6 +6225,21 @@ type GetSearchFetchParamsTags string
 // GetSeasonLeaderboardParams defines parameters for GetSeasonLeaderboard.
 type GetSeasonLeaderboardParams struct {
 	Season string `form:"season,omitempty" json:"season,omitempty"`
+
+	// Page Page number
+	Page *Page `form:"page,omitempty" json:"page,omitempty"`
+
+	// PerPage Limit results per page
+	PerPage *PerPage `form:"per_page,omitempty" json:"per_page,omitempty"`
+
+	// Keyword Search String
+	Keyword *Keyword `form:"keyword,omitempty" json:"keyword,omitempty"`
+
+	// Country Two-letter country code.
+	Country string `form:"country,omitempty" json:"country,omitempty"`
+
+	// LeagueRank Lowercase league tier.
+	LeagueRank string `form:"league_rank,omitempty" json:"league_rank,omitempty"`
 }
 
 // GetSeasonLeaderboardParamsLeaderboard defines parameters for GetSeasonLeaderboard.
@@ -6019,7 +6262,7 @@ type GetSherlocksParams struct {
 	// Difficulty Filter by difficulty level
 	Difficulty *Difficulty `form:"difficulty[],omitempty" json:"difficulty[],omitempty"`
 
-	// State Filter by state. You can provide multiple values. For example, state=active&state=retired.
+	// State Filter by state, for example `state=active`. The Labs UI omits state for all content and uses `todo=1` instead for favorites.
 	State *State `form:"state,omitempty" json:"state,omitempty"`
 
 	// SortBy Attribute to sort by
@@ -6034,6 +6277,12 @@ type GetSherlocksParams struct {
 
 	// Status Omit for both
 	Status *GetSherlocksParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// Todo Filter ToDo
+	Todo *GetSherlocksParamsTodo `form:"todo,omitempty" json:"todo,omitempty"`
+
+	// Tags Filter retired content by tag IDs. Use the full query key `tags[<categoryId>][]` for each numeric tag category. Each tag ID repeats the same key, for example `tags[7][]=12&tags[7][]=34`.
+	Tags *ContentTags `form:"tags,omitempty" json:"tags,omitempty"`
 
 	// PerPage Limit results per page
 	PerPage *PerPage `form:"per_page,omitempty" json:"per_page,omitempty"`
@@ -6056,6 +6305,9 @@ type GetSherlocksParamsSortBy string
 
 // GetSherlocksParamsStatus defines parameters for GetSherlocks.
 type GetSherlocksParamsStatus string
+
+// GetSherlocksParamsTodo defines parameters for GetSherlocks.
+type GetSherlocksParamsTodo int
 
 // PostSherlockTasksFlagJSONBody defines body for PostSherlockTasksFlag for application/json ContentType.
 type PostSherlockTasksFlagJSONBody struct {
@@ -8999,10 +9251,10 @@ type ClientInterface interface {
 
 	// GetChallengeActivity List of owns related to a specific challenge
 	//
-	// Provides a list of users that have completed the challenge.
+	// List challenge activity. The Labs profile sends the shared pagination and sorting fields, including `per_page=15&sort_type=desc&sort_by[]=created_at`. The activity feed may return the same rows across pages and sort directions.
 	//
 	// Corresponds with GET /challenge/activity/{challengeId} (the `GetChallengeActivity` operationId).
-	GetChallengeActivity(ctx context.Context, challengeId ChallengeId, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetChallengeActivity(ctx context.Context, challengeId ChallengeId, params *GetChallengeActivityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetChallengeCategoriesList List categories
 	//
@@ -9108,7 +9360,7 @@ type ClientInterface interface {
 
 	// GetChallenges Get list of challenges
 	//
-	// Porivdes a list of challenges with limited challenge info.
+	// List challenges.
 	//
 	// Corresponds with GET /challenges (the `GetChallenges` operationId).
 	GetChallenges(ctx context.Context, params *GetChallengesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -9364,10 +9616,10 @@ type ClientInterface interface {
 
 	// GetMachineActivity machine: Activity
 	//
-	// Retrieves information related to /machine/activity/{machine id}.
+	// List machine activity. The Labs profile sends the shared pagination and sorting fields, including `per_page=15&sort_type=desc&sort_by[]=created_at`. The activity feed may return the same rows across pages and sort directions.
 	//
 	// Corresponds with GET /machine/activity/{machineId} (the `GetMachineActivity` operationId).
-	GetMachineActivity(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetMachineActivity(ctx context.Context, machineId MachineId, params *GetMachineActivityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetMachineChangelog machine: changelog
 	//
@@ -9884,7 +10136,7 @@ type ClientInterface interface {
 	// Retrieves information related to /rankings/users.
 	//
 	// Corresponds with GET /rankings/users (the `GetRankingsUsers` operationId).
-	GetRankingsUsers(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetRankingsUsers(ctx context.Context, params *GetRankingsUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostSourceContentReviewPublishWithBody Create or update a content review
 	//
@@ -9907,7 +10159,7 @@ type ClientInterface interface {
 	// GetReviewPaginated Retrieves reviews
 	//
 	// Corresponds with GET /review/{product}/{productId}/paginated (the `GetReviewPaginated` operationId).
-	GetReviewPaginated(ctx context.Context, product GetReviewPaginatedParamsProduct, productId ProductId, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetReviewPaginated(ctx context.Context, product GetReviewPaginatedParamsProduct, productId ProductId, params *GetReviewPaginatedParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteSourceReviewDelete Delete a review
 	//
@@ -9970,9 +10222,9 @@ type ClientInterface interface {
 	// Corresponds with GET /season/user/{userId}/ranks (the `GetSeasonUserUserIdRank` operationId).
 	GetSeasonUserUserIdRank(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetSeasonLeaderboard Season Leaderboar
+	// GetSeasonLeaderboard Season leaderboard
 	//
-	// Get /season/players/leaderboard.
+	// List players or teams in the selected season.
 	//
 	// Corresponds with GET /season/{leaderboard}/leaderboard (the `GetSeasonLeaderboard` operationId).
 	GetSeasonLeaderboard(ctx context.Context, leaderboard GetSeasonLeaderboardParamsLeaderboard, params *GetSeasonLeaderboardParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -9986,7 +10238,7 @@ type ClientInterface interface {
 
 	// GetSherlocks Get list of Sherlocks
 	//
-	// Retrieve a list of Sherlock instances.
+	// List Sherlocks.
 	//
 	// Corresponds with GET /sherlocks (the `GetSherlocks` operationId).
 	GetSherlocks(ctx context.Context, params *GetSherlocksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -11091,11 +11343,11 @@ func (c *Client) GetCertificateDownload(ctx context.Context, certificateId Certi
 
 // GetChallengeActivity List of owns related to a specific challenge
 //
-// Provides a list of users that have completed the challenge.
+// List challenge activity. The Labs profile sends the shared pagination and sorting fields, including `per_page=15&sort_type=desc&sort_by[]=created_at`. The activity feed may return the same rows across pages and sort directions.
 //
 // Corresponds with GET /challenge/activity/{challengeId} (the `GetChallengeActivity` operationId).
-func (c *Client) GetChallengeActivity(ctx context.Context, challengeId ChallengeId, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetChallengeActivityRequest(c.Server, challengeId)
+func (c *Client) GetChallengeActivity(ctx context.Context, challengeId ChallengeId, params *GetChallengeActivityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetChallengeActivityRequest(c.Server, challengeId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -11350,7 +11602,7 @@ func (c *Client) GetChallengeWriteupOfficial(ctx context.Context, challengeId Ch
 
 // GetChallenges Get list of challenges
 //
-// Porivdes a list of challenges with limited challenge info.
+// List challenges.
 //
 // Corresponds with GET /challenges (the `GetChallenges` operationId).
 func (c *Client) GetChallenges(ctx context.Context, params *GetChallengesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -11926,11 +12178,11 @@ func (c *Client) PostSourceAuthLogout(ctx context.Context, body PostSourceAuthLo
 
 // GetMachineActivity machine: Activity
 //
-// Retrieves information related to /machine/activity/{machine id}.
+// List machine activity. The Labs profile sends the shared pagination and sorting fields, including `per_page=15&sort_type=desc&sort_by[]=created_at`. The activity feed may return the same rows across pages and sort directions.
 //
 // Corresponds with GET /machine/activity/{machineId} (the `GetMachineActivity` operationId).
-func (c *Client) GetMachineActivity(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetMachineActivityRequest(c.Server, machineId)
+func (c *Client) GetMachineActivity(ctx context.Context, machineId MachineId, params *GetMachineActivityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMachineActivityRequest(c.Server, machineId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -13136,8 +13388,8 @@ func (c *Client) GetRankingsUniversities(ctx context.Context, reqEditors ...Requ
 // Retrieves information related to /rankings/users.
 //
 // Corresponds with GET /rankings/users (the `GetRankingsUsers` operationId).
-func (c *Client) GetRankingsUsers(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetRankingsUsersRequest(c.Server)
+func (c *Client) GetRankingsUsers(ctx context.Context, params *GetRankingsUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRankingsUsersRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -13189,8 +13441,8 @@ func (c *Client) PostSourceContentReviewPublish(ctx context.Context, body PostSo
 // GetReviewPaginated Retrieves reviews
 //
 // Corresponds with GET /review/{product}/{productId}/paginated (the `GetReviewPaginated` operationId).
-func (c *Client) GetReviewPaginated(ctx context.Context, product GetReviewPaginatedParamsProduct, productId ProductId, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetReviewPaginatedRequest(c.Server, product, productId)
+func (c *Client) GetReviewPaginated(ctx context.Context, product GetReviewPaginatedParamsProduct, productId ProductId, params *GetReviewPaginatedParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetReviewPaginatedRequest(c.Server, product, productId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -13352,9 +13604,9 @@ func (c *Client) GetSeasonUserUserIdRank(ctx context.Context, userId UserId, req
 	return c.Client.Do(req)
 }
 
-// GetSeasonLeaderboard Season Leaderboar
+// GetSeasonLeaderboard Season leaderboard
 //
-// Get /season/players/leaderboard.
+// List players or teams in the selected season.
 //
 // Corresponds with GET /season/{leaderboard}/leaderboard (the `GetSeasonLeaderboard` operationId).
 func (c *Client) GetSeasonLeaderboard(ctx context.Context, leaderboard GetSeasonLeaderboardParamsLeaderboard, params *GetSeasonLeaderboardParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -13388,7 +13640,7 @@ func (c *Client) GetSeasonLeaderboardTop(ctx context.Context, leaderboard GetSea
 
 // GetSherlocks Get list of Sherlocks
 //
-// Retrieve a list of Sherlock instances.
+// List Sherlocks.
 //
 // Corresponds with GET /sherlocks (the `GetSherlocks` operationId).
 func (c *Client) GetSherlocks(ctx context.Context, params *GetSherlocksParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -15906,7 +16158,7 @@ func NewGetCertificateDownloadRequest(server string, certificateId CertificateDo
 }
 
 // NewGetChallengeActivityRequest constructs an http.Request for the GetChallengeActivity method
-func NewGetChallengeActivityRequest(server string, challengeId ChallengeId) (*http.Request, error) {
+func NewGetChallengeActivityRequest(server string, challengeId ChallengeId, params *GetChallengeActivityParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -15929,6 +16181,69 @@ func NewGetChallengeActivityRequest(server string, challengeId ChallengeId) (*ht
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PerPage != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "per_page", *params.PerPage, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SortBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort_by[]", params.SortBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SortType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort_type", *params.SortType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -16461,6 +16776,18 @@ func NewGetChallengesRequest(server string, params *GetChallengesParams) (*http.
 		if params.Todo != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "todo", *params.Todo, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Tags != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "tags", *params.Tags, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "object", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -17220,7 +17547,7 @@ func NewPostSourceAuthLogoutRequestWithBody(server string, contentType string, b
 }
 
 // NewGetMachineActivityRequest constructs an http.Request for the GetMachineActivity method
-func NewGetMachineActivityRequest(server string, machineId MachineId) (*http.Request, error) {
+func NewGetMachineActivityRequest(server string, machineId MachineId, params *GetMachineActivityParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -17243,6 +17570,69 @@ func NewGetMachineActivityRequest(server string, machineId MachineId) (*http.Req
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PerPage != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "per_page", *params.PerPage, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SortBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort_by[]", params.SortBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SortType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort_type", *params.SortType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -19224,7 +19614,7 @@ func NewGetRankingsUniversitiesRequest(server string) (*http.Request, error) {
 }
 
 // NewGetRankingsUsersRequest constructs an http.Request for the GetRankingsUsers method
-func NewGetRankingsUsersRequest(server string) (*http.Request, error) {
+func NewGetRankingsUsersRequest(server string, params *GetRankingsUsersParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -19240,6 +19630,29 @@ func NewGetRankingsUsersRequest(server string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "vip", params.Vip, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -19291,7 +19704,7 @@ func NewPostSourceContentReviewPublishRequestWithBody(server string, contentType
 }
 
 // NewGetReviewPaginatedRequest constructs an http.Request for the GetReviewPaginated method
-func NewGetReviewPaginatedRequest(server string, product GetReviewPaginatedParamsProduct, productId ProductId) (*http.Request, error) {
+func NewGetReviewPaginatedRequest(server string, product GetReviewPaginatedParamsProduct, productId ProductId, params *GetReviewPaginatedParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -19321,6 +19734,69 @@ func NewGetReviewPaginatedRequest(server string, product GetReviewPaginatedParam
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PerPage != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "per_page", *params.PerPage, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SortBy != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort_by[]", params.SortBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SortType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort_type", *params.SortType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -19437,12 +19913,10 @@ func NewGetSearchFetchRequest(server string, params *GetSearchFetchParams) (*htt
 
 		if params.Tags != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "tags", *params.Tags, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+			if queryParamBuf, err := runtime.JSONMarshal(*params.Tags); err != nil {
 				return nil, err
 			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
+				queryValues.Add("tags", string(queryParamBuf))
 			}
 
 		}
@@ -19694,6 +20168,58 @@ func NewGetSeasonLeaderboardRequest(server string, leaderboard GetSeasonLeaderbo
 			}
 		}
 
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PerPage != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "per_page", *params.PerPage, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Keyword != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "keyword", *params.Keyword, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "country", params.Country, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "league_rank", params.LeagueRank, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -19879,6 +20405,30 @@ func NewGetSherlocksRequest(server string, params *GetSherlocksParams) (*http.Re
 		if params.Status != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Todo != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "todo", *params.Todo, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Tags != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "tags", *params.Tags, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "object", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -23986,12 +24536,12 @@ type ClientWithResponsesInterface interface {
 
 	// GetChallengeActivityWithResponse List of owns related to a specific challenge
 	//
-	// Provides a list of users that have completed the challenge.
+	// List challenge activity. The Labs profile sends the shared pagination and sorting fields, including `per_page=15&sort_type=desc&sort_by[]=created_at`. The activity feed may return the same rows across pages and sort directions.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /challenge/activity/{challengeId} (the `GetChallengeActivity` operationId).
-	GetChallengeActivityWithResponse(ctx context.Context, challengeId ChallengeId, reqEditors ...RequestEditorFn) (*GetChallengeActivityResponse, error)
+	GetChallengeActivityWithResponse(ctx context.Context, challengeId ChallengeId, params *GetChallengeActivityParams, reqEditors ...RequestEditorFn) (*GetChallengeActivityResponse, error)
 
 	// GetChallengeCategoriesListWithResponse List categories
 	//
@@ -24115,7 +24665,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetChallengesWithResponse Get list of challenges
 	//
-	// Porivdes a list of challenges with limited challenge info.
+	// List challenges.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -24393,12 +24943,12 @@ type ClientWithResponsesInterface interface {
 
 	// GetMachineActivityWithResponse machine: Activity
 	//
-	// Retrieves information related to /machine/activity/{machine id}.
+	// List machine activity. The Labs profile sends the shared pagination and sorting fields, including `per_page=15&sort_type=desc&sort_by[]=created_at`. The activity feed may return the same rows across pages and sort directions.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /machine/activity/{machineId} (the `GetMachineActivity` operationId).
-	GetMachineActivityWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*GetMachineActivityResponse, error)
+	GetMachineActivityWithResponse(ctx context.Context, machineId MachineId, params *GetMachineActivityParams, reqEditors ...RequestEditorFn) (*GetMachineActivityResponse, error)
 
 	// GetMachineChangelogWithResponse machine: changelog
 	//
@@ -25005,7 +25555,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /rankings/users (the `GetRankingsUsers` operationId).
-	GetRankingsUsersWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetRankingsUsersResponse, error)
+	GetRankingsUsersWithResponse(ctx context.Context, params *GetRankingsUsersParams, reqEditors ...RequestEditorFn) (*GetRankingsUsersResponse, error)
 
 	// PostSourceContentReviewPublishWithBodyWithResponse Create or update a content review
 	//
@@ -25030,7 +25580,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /review/{product}/{productId}/paginated (the `GetReviewPaginated` operationId).
-	GetReviewPaginatedWithResponse(ctx context.Context, product GetReviewPaginatedParamsProduct, productId ProductId, reqEditors ...RequestEditorFn) (*GetReviewPaginatedResponse, error)
+	GetReviewPaginatedWithResponse(ctx context.Context, product GetReviewPaginatedParamsProduct, productId ProductId, params *GetReviewPaginatedParams, reqEditors ...RequestEditorFn) (*GetReviewPaginatedResponse, error)
 
 	// DeleteSourceReviewDeleteWithResponse Delete a review
 	//
@@ -25111,9 +25661,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /season/user/{userId}/ranks (the `GetSeasonUserUserIdRank` operationId).
 	GetSeasonUserUserIdRankWithResponse(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*GetSeasonUserUserIdRankResponse, error)
 
-	// GetSeasonLeaderboardWithResponse Season Leaderboar
+	// GetSeasonLeaderboardWithResponse Season leaderboard
 	//
-	// Get /season/players/leaderboard.
+	// List players or teams in the selected season.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -25131,7 +25681,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetSherlocksWithResponse Get list of Sherlocks
 	//
-	// Retrieve a list of Sherlock instances.
+	// List Sherlocks.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -36563,13 +37113,13 @@ func (c *ClientWithResponses) GetCertificateDownloadWithResponse(ctx context.Con
 
 // GetChallengeActivityWithResponse List of owns related to a specific challenge
 //
-// Provides a list of users that have completed the challenge.
+// List challenge activity. The Labs profile sends the shared pagination and sorting fields, including `per_page=15&sort_type=desc&sort_by[]=created_at`. The activity feed may return the same rows across pages and sort directions.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /challenge/activity/{challengeId} (the `GetChallengeActivity` operationId).
-func (c *ClientWithResponses) GetChallengeActivityWithResponse(ctx context.Context, challengeId ChallengeId, reqEditors ...RequestEditorFn) (*GetChallengeActivityResponse, error) {
-	rsp, err := c.GetChallengeActivity(ctx, challengeId, reqEditors...)
+func (c *ClientWithResponses) GetChallengeActivityWithResponse(ctx context.Context, challengeId ChallengeId, params *GetChallengeActivityParams, reqEditors ...RequestEditorFn) (*GetChallengeActivityResponse, error) {
+	rsp, err := c.GetChallengeActivity(ctx, challengeId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -36782,7 +37332,7 @@ func (c *ClientWithResponses) GetChallengeWriteupOfficialWithResponse(ctx contex
 
 // GetChallengesWithResponse Get list of challenges
 //
-// Porivdes a list of challenges with limited challenge info.
+// List challenges.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -37252,13 +37802,13 @@ func (c *ClientWithResponses) PostSourceAuthLogoutWithResponse(ctx context.Conte
 
 // GetMachineActivityWithResponse machine: Activity
 //
-// Retrieves information related to /machine/activity/{machine id}.
+// List machine activity. The Labs profile sends the shared pagination and sorting fields, including `per_page=15&sort_type=desc&sort_by[]=created_at`. The activity feed may return the same rows across pages and sort directions.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /machine/activity/{machineId} (the `GetMachineActivity` operationId).
-func (c *ClientWithResponses) GetMachineActivityWithResponse(ctx context.Context, machineId MachineId, reqEditors ...RequestEditorFn) (*GetMachineActivityResponse, error) {
-	rsp, err := c.GetMachineActivity(ctx, machineId, reqEditors...)
+func (c *ClientWithResponses) GetMachineActivityWithResponse(ctx context.Context, machineId MachineId, params *GetMachineActivityParams, reqEditors ...RequestEditorFn) (*GetMachineActivityResponse, error) {
+	rsp, err := c.GetMachineActivity(ctx, machineId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -38278,8 +38828,8 @@ func (c *ClientWithResponses) GetRankingsUniversitiesWithResponse(ctx context.Co
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /rankings/users (the `GetRankingsUsers` operationId).
-func (c *ClientWithResponses) GetRankingsUsersWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetRankingsUsersResponse, error) {
-	rsp, err := c.GetRankingsUsers(ctx, reqEditors...)
+func (c *ClientWithResponses) GetRankingsUsersWithResponse(ctx context.Context, params *GetRankingsUsersParams, reqEditors ...RequestEditorFn) (*GetRankingsUsersResponse, error) {
+	rsp, err := c.GetRankingsUsers(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -38321,8 +38871,8 @@ func (c *ClientWithResponses) PostSourceContentReviewPublishWithResponse(ctx con
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /review/{product}/{productId}/paginated (the `GetReviewPaginated` operationId).
-func (c *ClientWithResponses) GetReviewPaginatedWithResponse(ctx context.Context, product GetReviewPaginatedParamsProduct, productId ProductId, reqEditors ...RequestEditorFn) (*GetReviewPaginatedResponse, error) {
-	rsp, err := c.GetReviewPaginated(ctx, product, productId, reqEditors...)
+func (c *ClientWithResponses) GetReviewPaginatedWithResponse(ctx context.Context, product GetReviewPaginatedParamsProduct, productId ProductId, params *GetReviewPaginatedParams, reqEditors ...RequestEditorFn) (*GetReviewPaginatedResponse, error) {
+	rsp, err := c.GetReviewPaginated(ctx, product, productId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -38462,9 +39012,9 @@ func (c *ClientWithResponses) GetSeasonUserUserIdRankWithResponse(ctx context.Co
 	return ParseGetSeasonUserUserIdRankResponse(rsp)
 }
 
-// GetSeasonLeaderboardWithResponse Season Leaderboar
+// GetSeasonLeaderboardWithResponse Season leaderboard
 //
-// Get /season/players/leaderboard.
+// List players or teams in the selected season.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -38494,7 +39044,7 @@ func (c *ClientWithResponses) GetSeasonLeaderboardTopWithResponse(ctx context.Co
 
 // GetSherlocksWithResponse Get list of Sherlocks
 //
-// Retrieve a list of Sherlock instances.
+// List Sherlocks.
 //
 // Returns a wrapper object for the known response body format(s).
 //

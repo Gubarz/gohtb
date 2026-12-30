@@ -1,7 +1,7 @@
 openapi: 3.0.4
 info:
   contact:
-    name: ' '
+    name: " "
   description: The undocumented public API v5 for the Hack The Box platform. This OpenAPI specification is community-maintained and reverse-engineered. This project  is not affiliated with or endorsed by HTB.
   license:
     name: The Unlicense
@@ -63,7 +63,7 @@ paths:
         - Machines
   /machines:
     get:
-      description: Machines
+      description: List machines.
       operationId: getMachines
       parameters:
         - $ref: '#/components/parameters/PerPage'
@@ -77,6 +77,7 @@ paths:
         - $ref: '#/components/parameters/SortType'
         - $ref: '#/components/parameters/Free'
         - $ref: '#/components/parameters/Todo'
+        - $ref: '#/components/parameters/ContentTags'
         - $ref: '#/components/parameters/SpTier'
       responses:
         '200':
@@ -350,49 +351,6 @@ components:
       scheme: bearer
       type: http
   schemas:
-    ConnectionLabEntry:
-      allOf:
-        - $ref: '#/components/schemas/ConnectionBase'
-        - type: object
-          properties:
-            type:
-              type: string
-              enum:
-                - labs
-                - starting_point
-                - fortresses
-                - sherlocks
-    ConnectionProLabEntry:
-      allOf:
-        - $ref: '#/components/schemas/ConnectionBase'
-        - type: object
-          properties:
-            type:
-              type: string
-              enum:
-                - prolab
-            pro_lab:
-              $ref: '#/components/schemas/ConnectionProlab'
-          required:
-            - pro_lab
-    ConnectionCompetitiveEntry:
-      allOf:
-        - $ref: '#/components/schemas/ConnectionBase'
-        - type: object
-          properties:
-            type:
-              type: string
-              enum:
-                - competitive
-            available:
-              type: boolean
-            machine:
-              $ref: '#/components/schemas/ConnectionMachine'
-            available_at:
-              type: string
-              format: date-time
-          required:
-            - available
     ConnectionAssignedServer:
       type: object
       nullable: true
@@ -417,6 +375,18 @@ components:
           $ref: '#/components/schemas/ConnectionAssignedServer'
       required:
         - type
+    ConnectionLabEntry:
+      allOf:
+        - $ref: '#/components/schemas/ConnectionBase'
+        - type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - labs
+                - starting_point
+                - fortresses
+                - sherlocks
     ConnectionProlab:
       properties:
         id:
@@ -426,6 +396,19 @@ components:
         identifier:
           type: string
       type: object
+    ConnectionProLabEntry:
+      allOf:
+        - $ref: '#/components/schemas/ConnectionBase'
+        - type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - prolab
+            pro_lab:
+              $ref: '#/components/schemas/ConnectionProlab'
+          required:
+            - pro_lab
     ConnectionMachine:
       properties:
         id:
@@ -435,6 +418,24 @@ components:
         avatar_thumb_url:
           type: string
       type: object
+    ConnectionCompetitiveEntry:
+      allOf:
+        - $ref: '#/components/schemas/ConnectionBase'
+        - type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - competitive
+            available:
+              type: boolean
+            machine:
+              $ref: '#/components/schemas/ConnectionMachine'
+            available_at:
+              type: string
+              format: date-time
+          required:
+            - available
     Connection:
       oneOf:
         - $ref: '#/components/schemas/ConnectionLabEntry'
@@ -1521,6 +1522,39 @@ components:
         - challenge
         - sherlock
         - writeup
+    UserProfileActivityBase:
+      type: object
+      properties:
+        avatar_url:
+          type: string
+          nullable: true
+          x-go-name: AvatarUrlSnake
+        type:
+          type: string
+        id:
+          type: integer
+        name:
+          type: string
+        points:
+          type: integer
+        ownDate:
+          type: string
+          format: date-time
+        avatar:
+          type: string
+          format: uri
+        avatarUrl:
+          type: string
+          description: Avatar URL for the activity entry.
+        blood:
+          type: boolean
+          nullable: true
+      required:
+        - type
+        - id
+        - name
+        - points
+        - ownDate
     UserProfileActivityFortress:
       type: object
       allOf:
@@ -1539,6 +1573,16 @@ components:
             - type
             - fortressId
             - fortressName
+    UserProfileActivityMachineBase:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/UserProfileActivityBase'
+        - type: object
+          properties:
+            blood:
+              type: boolean
+          required:
+            - blood
     UserProfileActivityMachineOwn:
       type: object
       allOf:
@@ -1600,49 +1644,6 @@ components:
             - prolabId
             - prolabName
             - prolabIdentifier
-    UserProfileActivityBase:
-      type: object
-      properties:
-        avatar_url:
-          type: string
-          nullable: true
-          x-go-name: AvatarUrlSnake
-        type:
-          type: string
-        id:
-          type: integer
-        name:
-          type: string
-        points:
-          type: integer
-        ownDate:
-          type: string
-          format: date-time
-        avatar:
-          type: string
-          format: uri
-        avatarUrl:
-          type: string
-          description: Avatar URL for the activity entry.
-        blood:
-          type: boolean
-          nullable: true
-      required:
-        - type
-        - id
-        - name
-        - points
-        - ownDate
-    UserProfileActivityMachineBase:
-      type: object
-      allOf:
-        - $ref: '#/components/schemas/UserProfileActivityBase'
-        - type: object
-          properties:
-            blood:
-              type: boolean
-          required:
-            - blood
     UserProfileActivityItem:
       oneOf:
         - $ref: '#/components/schemas/UserProfileActivityFortress'
@@ -6609,7 +6610,7 @@ components:
       schema:
         type: integer
     State:
-      description: Filter by state. You can provide multiple values. For example, state=active&state=retired.
+      description: Filter by state, for example `state=active`. The Labs UI omits state for all content and uses `todo=1` instead for favorites.
       explode: true
       in: query
       name: state
@@ -6717,6 +6718,25 @@ components:
           - 1
         format: int
         type: integer
+    ContentTags:
+      name: tags
+      in: query
+      description: Filter retired content by tag IDs. Use the full query key `tags[<categoryId>][]` for each numeric tag category. Each tag ID repeats the same key, for example `tags[7][]=12&tags[7][]=34`.
+      style: form
+      explode: true
+      schema:
+        x-go-type-skip-optional-pointer: false
+        type: object
+        additionalProperties:
+          type: array
+          items:
+            type: integer
+      example:
+        tags[7][]:
+          - 12
+          - 34
+        tags[9][]:
+          - 56
     SpTier:
       description: Filter by StartingPoint Tier (tier + 1), ie if you want StartingPoint 0 machines you use spTier=1
       explode: true
@@ -6789,6 +6809,7 @@ components:
           - machine
           - challenge
           - sherlock
+          - writeup
         type: string
     SeasonId:
       in: path

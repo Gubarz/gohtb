@@ -354,6 +354,7 @@ const (
 	UserProfileContentTypeChallenge UserProfileContentType = "challenge"
 	UserProfileContentTypeMachine   UserProfileContentType = "machine"
 	UserProfileContentTypeSherlock  UserProfileContentType = "sherlock"
+	UserProfileContentTypeWriteup   UserProfileContentType = "writeup"
 )
 
 // Valid indicates whether the value is a known member of the UserProfileContentType enum.
@@ -364,6 +365,8 @@ func (e UserProfileContentType) Valid() bool {
 	case UserProfileContentTypeMachine:
 		return true
 	case UserProfileContentTypeSherlock:
+		return true
+	case UserProfileContentTypeWriteup:
 		return true
 	default:
 		return false
@@ -663,6 +666,7 @@ const (
 	GetUserProfileContentParamsTypeChallenge GetUserProfileContentParamsType = "challenge"
 	GetUserProfileContentParamsTypeMachine   GetUserProfileContentParamsType = "machine"
 	GetUserProfileContentParamsTypeSherlock  GetUserProfileContentParamsType = "sherlock"
+	GetUserProfileContentParamsTypeWriteup   GetUserProfileContentParamsType = "writeup"
 )
 
 // Valid indicates whether the value is a known member of the GetUserProfileContentParamsType enum.
@@ -673,6 +677,8 @@ func (e GetUserProfileContentParamsType) Valid() bool {
 	case GetUserProfileContentParamsTypeMachine:
 		return true
 	case GetUserProfileContentParamsTypeSherlock:
+		return true
+	case GetUserProfileContentParamsTypeWriteup:
 		return true
 	default:
 		return false
@@ -2418,6 +2424,9 @@ type VirtualMachineActiveResponse_Info struct {
 	union json.RawMessage
 }
 
+// ContentTags defines model for ContentTags.
+type ContentTags map[string][]int
+
 // Free defines model for Free.
 type Free int
 
@@ -2530,7 +2539,7 @@ type GetMachinesParams struct {
 	// Page Page number
 	Page *Page `form:"page,omitempty" json:"page,omitempty"`
 
-	// State Filter by state. You can provide multiple values. For example, state=active&state=retired.
+	// State Filter by state, for example `state=active`. The Labs UI omits state for all content and uses `todo=1` instead for favorites.
 	State *State `form:"state,omitempty" json:"state,omitempty"`
 
 	// Keyword Search String
@@ -2556,6 +2565,9 @@ type GetMachinesParams struct {
 
 	// Todo Filter ToDo
 	Todo *GetMachinesParamsTodo `form:"todo,omitempty" json:"todo,omitempty"`
+
+	// Tags Filter retired content by tag IDs. Use the full query key `tags[<categoryId>][]` for each numeric tag category. Each tag ID repeats the same key, for example `tags[7][]=12&tags[7][]=34`.
+	Tags *ContentTags `form:"tags,omitempty" json:"tags,omitempty"`
 
 	// SpTier Filter by StartingPoint Tier (tier + 1), ie if you want StartingPoint 0 machines you use spTier=1
 	SpTier *GetMachinesParamsSpTier `form:"spTier,omitempty" json:"spTier,omitempty"`
@@ -12128,7 +12140,7 @@ type ClientInterface interface {
 
 	// GetMachines Get Machines
 	//
-	// Machines.
+	// List machines.
 	//
 	// Corresponds with GET /machines (the `GetMachines` operationId).
 	GetMachines(ctx context.Context, params *GetMachinesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -12324,7 +12336,7 @@ func (c *Client) PostMachineOwnWithFormdataBody(ctx context.Context, body PostMa
 
 // GetMachines Get Machines
 //
-// Machines.
+// List machines.
 //
 // Corresponds with GET /machines (the `GetMachines` operationId).
 func (c *Client) GetMachines(ctx context.Context, params *GetMachinesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -12868,6 +12880,18 @@ func NewGetMachinesRequest(server string, params *GetMachinesParams) (*http.Requ
 		if params.Todo != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "todo", *params.Todo, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Tags != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "tags", *params.Tags, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "object", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -13872,7 +13896,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetMachinesWithResponse Get Machines
 	//
-	// Machines.
+	// List machines.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -15093,7 +15117,7 @@ func (c *ClientWithResponses) PostMachineOwnWithFormdataBodyWithResponse(ctx con
 
 // GetMachinesWithResponse Get Machines
 //
-// Machines.
+// List machines.
 //
 // Returns a wrapper object for the known response body format(s).
 //
