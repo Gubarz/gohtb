@@ -238,7 +238,7 @@ func (q *MachineQuery) ByTags(categoryID int, tagIDs ...int) *MachineQuery {
 }
 
 // SortedBy sets the field to sort results by.
-// Valid values include "release-date", "name", "user-owns", "system-owns", "rating", "user-difficulty".
+// Valid values include "release_date", "name", "user_owns", "system_owns", "rating", and "user_difficulty".
 // Returns a new MachineQuery that can be further chained with Ascending() or Descending().
 //
 // Example:
@@ -250,8 +250,13 @@ func (q *MachineQuery) ByTags(categoryID int, tagIDs ...int) *MachineQuery {
 //	fmt.Printf("Sorted machines: %d\n", len(machines.Data))
 func (q *MachineQuery) SortedBy(field string) *MachineQuery {
 	qc := ptr.Clone(q)
-	sortBy := v5Client.GetMachinesParamsSortBy(strings.ToLower(field))
-	qc.sortBy = sortBy
+	field = strings.ToLower(field)
+	// Accept the hyphenated spellings used in earlier SDK examples.
+	switch field {
+	case "release-date", "user-owns", "system-owns", "user-difficulty":
+		field = strings.ReplaceAll(field, "-", "_")
+	}
+	qc.sortBy = v5Client.GetMachinesParamsSortBy(field)
 	return qc
 }
 
@@ -267,7 +272,7 @@ func (q *MachineQuery) sort(val v5Client.GetMachinesParamsSortBy, order v5Client
 //
 // Example:
 //
-//	machines, err := query.SortedBy("user-difficulty").Ascending().Results(ctx)
+//	machines, err := query.SortedBy("user_difficulty").Ascending().Results(ctx)
 //	if err != nil {
 //		log.Fatal(err)
 //	}
@@ -284,7 +289,7 @@ func (q *MachineQuery) Ascending() *MachineQuery {
 //
 // Example:
 //
-//	machines, err := query.SortedBy("user-difficulty").Descending().Results(ctx)
+//	machines, err := query.SortedBy("user_difficulty").Descending().Results(ctx)
 //	if err != nil {
 //		log.Fatal(err)
 //	}
